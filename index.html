@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard FCA — Municípios Isolados</title>
+<style>
+:root{--bg:#071827;--panel:#102b43;--panel2:#143550;--text:#eaf2f8;--muted:#9fb5c8;--blue:#38bdf8;--green:#22c55e;--yellow:#facc15;--orange:#fb923c;--red:#ef4444;--purple:#a78bfa;--card:#f8fafc;--line:#294862;--radius:18px;--shadow:0 14px 34px rgba(0,0,0,.25)}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,'Segoe UI',sans-serif;background:linear-gradient(135deg,#071827,#06111d 55%,#0a2235);color:var(--text)}
+header{padding:24px 28px 18px;border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;background:rgba(7,24,39,.96);backdrop-filter:blur(8px);z-index:9}h1{margin:0;font-size:27px}header p{margin:7px 0 0;color:var(--muted)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px;align-items:center}.btn{border:0;border-radius:11px;padding:10px 14px;background:var(--blue);color:#062033;font-weight:800;cursor:pointer}.btn.secondary{background:#1f3e57;color:#dbeafe;border:1px solid #31546e}.btn.danger{background:#7f1d1d;color:#fff}.file{display:none}.note{font-size:12px;color:#adc2d4}.layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 115px)}
+aside{padding:20px 16px;border-right:1px solid rgba(255,255,255,.08);background:rgba(9,31,50,.62)}.nav button{width:100%;text-align:left;margin:5px 0;padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#102b43;color:#d8e7f2;cursor:pointer}.nav button.active,.nav button:hover{background:#184768;border-color:var(--blue);color:#fff}.filters{margin-top:18px}.filters label{display:block;font-size:12px;color:#b8c8d8;margin:11px 0 5px}.filters select,.filters input{width:100%;padding:9px;border-radius:10px;border:1px solid #31546e;background:#071827;color:#fff}.content{padding:24px 28px 50px}.section{display:none}.section.active{display:block}.story{background:linear-gradient(90deg,rgba(56,189,248,.18),rgba(167,139,250,.10));border:1px solid rgba(56,189,248,.25);border-radius:var(--radius);padding:16px 19px;margin-bottom:18px}.story h2{margin:0 0 6px;font-size:23px}.story p{margin:0;color:#c6d8e8;line-height:1.45}.kpis{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr));gap:14px;margin:18px 0}.kpi{background:var(--card);color:#0f172a;border-radius:16px;padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--blue)}.kpi.red:before{background:var(--red)}.kpi.green:before{background:var(--green)}.kpi.orange:before{background:var(--orange)}.kpi.purple:before{background:var(--purple)}.kpi .label{font-size:12px;color:#64748b;text-transform:uppercase;font-weight:800}.kpi .value{font-size:28px;font-weight:900;margin-top:8px}.kpi .sub{font-size:12px;color:#64748b;margin-top:5px}.grid{display:grid;grid-template-columns:repeat(2,minmax(280px,1fr));gap:16px}.panel{background:rgba(16,43,67,.96);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);min-height:280px}.panel.wide{grid-column:1/-1}.panel h3{margin:0 0 5px;font-size:17px}.hint{margin:0 0 13px;color:var(--muted);font-size:12px}.chart{width:100%;height:235px}.empty{border:1px dashed #45677f;border-radius:14px;padding:18px;color:#b7c9d8;background:rgba(255,255,255,.03);line-height:1.45}.tablewrap{overflow:auto;max-height:470px;border-radius:12px;border:1px solid rgba(255,255,255,.08)}table{border-collapse:collapse;width:100%;font-size:12px;min-width:900px}th,td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap;vertical-align:top}th{position:sticky;top:0;background:#163a56;text-align:left;color:#dff3ff;cursor:pointer}td{color:#e5eef7}.badge{padding:4px 8px;border-radius:999px;font-weight:800;font-size:11px}.b-red{background:#7f1d1d;color:#fee2e2}.b-orange{background:#7c2d12;color:#ffedd5}.b-yellow{background:#713f12;color:#fef9c3}.b-green{background:#14532d;color:#dcfce7}.b-blue{background:#164e63;color:#cffafe}.textarea{width:100%;min-height:180px;background:#071827;color:#e5eef7;border:1px solid #31546e;border-radius:12px;padding:12px;font-family:Arial,'Segoe UI',sans-serif;font-size:12px}.uploadbox{display:grid;grid-template-columns:1fr 1fr;gap:16px}.footer{margin-top:18px;color:#8da6bb;font-size:11px;text-align:right}.warn{border-left:5px solid var(--yellow);background:rgba(250,204,21,.08);padding:12px;border-radius:12px;color:#fef9c3;margin:12px 0}
+.topfilters{margin:0 0 18px;background:rgba(16,43,67,.96);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}.topfilters .filters{margin-top:0;display:grid;grid-template-columns:repeat(6,minmax(140px,1fr));gap:10px 12px}.topfilters .filters label{margin:0 0 5px}.topfilters .filters select{width:100%}@media(max-width:1050px){.topfilters .filters{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.grid,.uploadbox{grid-template-columns:1fr}}
+
+/* Ajuste solicitado: sem menu lateral; tabelas consolidadas abaixo dos gráficos */
+.layout{display:block;min-height:calc(100vh - 115px)}
+aside{display:none!important}.content{padding:24px 28px 50px;width:100%}
+.section{display:block}.section:not(#resumo){display:none!important}
+
+
+/* Correção de gráficos + remoção dos cards da visão Municípios Isolados */
+.isolados-panel{grid-column:1/-1;padding:0!important;overflow:hidden;background:#fff!important;color:#333!important;border-radius:18px;min-height:610px}.isolados-view{display:grid;grid-template-columns:124px 1fr;background:#fff;color:#333;min-height:595px;border-radius:18px;overflow:hidden}.isolados-sidebar{background:#c00000;padding:14px 16px;color:#fff;min-height:595px;border-radius:18px}.isolados-icon{height:128px;position:relative;margin-bottom:14px}.iso-i1{position:absolute;left:18px;top:0;width:15px;height:39px;background:#fff}.iso-i2{position:absolute;left:54px;top:24px;width:57px;height:17px;background:#fff;transform:rotate(-45deg)}.iso-i3{position:absolute;left:9px;top:52px;width:65px;height:65px;border-radius:50%;background:#fff}.iso-i4{position:absolute;left:25px;top:68px;width:33px;height:33px;border-radius:50%;background:#c00000}.iso-i5{position:absolute;left:78px;top:68px;width:39px;height:16px;background:#fff}.isolados-filter{margin:10px 0}.isolados-filter label{display:block;background:#6f6f6f;color:#fff;font-weight:800;font-size:12px;padding:3px 5px;margin-bottom:6px}.isolados-filter select{width:92px;border:0;background:#fff;color:#111;padding:6px 7px;font-size:12px}.iso-reset{background:#fff;color:#c00000;border:0;padding:6px 8px;margin-top:12px;width:92px;font-weight:900;cursor:pointer}.isolados-body{padding:18px 26px 18px 8px;overflow:hidden}.isolados-title{text-align:center;font-size:34px;font-weight:900;color:#5f5f5f;margin:0 0 8px}.isolados-subtitle{text-align:center;font-size:12px;color:#777;margin:0 0 10px}.isolados-bars{height:245px;display:flex;align-items:flex-end;justify-content:center;gap:70px;padding:8px 30px 0 36px;overflow-x:auto}.iso-bar-item{min-width:150px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer;opacity:.86;transition:.15s}.iso-bar-item:hover{opacity:1;transform:translateY(-2px)}.iso-bar-item.selected{opacity:1}.iso-bar-val{font-size:13px;color:#555;margin-bottom:7px;font-weight:800}.iso-bar{width:120px;background:#b7b7b7;min-height:4px;border:2px solid transparent}.iso-bar.active{background:#c00000}.iso-bar-item.selected .iso-bar{border-color:#111}.iso-bar-label{font-size:13px;color:#666;margin-top:6px;font-weight:800}.isolados-table-title{display:flex;justify-content:space-between;align-items:center;background:#c00000;color:#fff;font-weight:900;font-size:13px;padding:6px 8px;margin-top:12px}.isolados-table-title span:last-child{font-size:11px;font-weight:700}.isolados-table-wrap{height:265px;overflow:auto;border:1px solid #d0d0d0}.isolados-table{width:100%;min-width:1250px;border-collapse:collapse;font-size:12px;color:#333}.isolados-table th{position:sticky;top:0;background:#c00000!important;color:#fff!important;text-align:left;font-weight:900;padding:5px 6px;z-index:3}.isolados-table td{padding:4px 6px;color:#333!important;border:0;white-space:nowrap}.isolados-table tr:nth-child(even){background:#ececec}.isolados-table .txtlong{white-space:normal;min-width:320px}.isolados-empty{padding:24px;border:1px dashed #bbb;background:#fafafa;color:#555;text-align:center;border-radius:10px;margin:20px}.reinc-panel{grid-column:1/-1;min-height:520px}.reinc-filterline{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 12px;align-items:end}.reinc-filterline>div{max-width:180px;min-width:150px}.reinc-filterline label{display:block;font-size:12px;color:#b8c8d8;margin-bottom:5px}.reinc-filterline select{width:100%;padding:9px;border-radius:10px;border:1px solid #31546e;background:#071827;color:#fff}.reinc-consolidado{background:#fff;color:#333;border-radius:14px;padding:18px 20px;overflow:auto;min-height:430px;max-height:620px}.reinc-title{font-size:30px;font-weight:900;text-align:center;color:#5f5f5f;margin:0 0 26px}.reinc-flex{display:grid;grid-template-columns:minmax(520px,1.25fr) minmax(360px,.95fr);gap:34px}.reinc-subtitle{font-size:21px;font-weight:900;text-align:center;color:#111;margin:0 0 5px;text-decoration:underline}.reinc-subtitle.right{text-decoration:none;font-size:22px;color:#2d2d2d;margin:0 0 22px}.matrix-wrap{max-height:470px;overflow:auto}.reinc-matrix{width:100%;min-width:520px;border-collapse:collapse;font-size:12px;background:#fff;color:#333}.reinc-matrix th{position:sticky;top:0;z-index:2;background:#bf0000!important;color:#fff!important;font-weight:900;padding:6px 7px}.reinc-matrix td{border:0;padding:3px 6px;color:#333!important;height:20px;white-space:nowrap}.reinc-matrix td.total{font-weight:900;text-align:right}.dot{width:18px;height:18px;border-radius:50%;background:#f06b5d;border:1.5px solid #9f1c16;display:inline-block}.dot-count{display:inline-flex;gap:5px;align-items:center}.reinc-bars{max-height:470px;overflow:auto}.reinc-bar-row{display:grid;grid-template-columns:72px 1fr 28px;gap:8px;align-items:center;margin:18px 0}.reinc-bar-track{height:72px;display:flex;align-items:center}.reinc-bar{height:72px;background:#b7b7b7}.reinc-bar-value{font-size:12px;font-weight:900;color:#111}.reinc-empty{padding:24px;text-align:center;color:#555;border:1px dashed #cfcfcf;border-radius:12px;background:#fafafa}.reinc-note{font-size:11px;color:#666;text-align:right;margin-top:12px}
+
+
+/* Eventos por DDD — visual reduzido, sem ícone de ajuda e gráfico mais abaixo do título */
+.ddd-panel{background:#fff!important;color:#242424!important;border-radius:16px;box-shadow:0 6px 18px rgba(15,23,42,.10);padding:10px 14px 12px;min-height:365px;overflow:hidden}
+.ddd-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.ddd-title-wrap{display:flex;align-items:center;gap:8px}.ddd-title{font-size:18px;font-weight:900;color:#2b2b2b}.ddd-filter{display:flex;align-items:center;gap:6px;color:#333;font-size:12px;font-weight:800}.ddd-filter select{border:1px solid #ddd;border-radius:8px;background:#fff;color:#222;padding:5px 8px;font-weight:700}.ddd-chart{height:288px;position:relative;padding:14px 16px 34px 30px;margin-top:8px}.ddd-plot{height:100%;position:relative;border-left:1px solid #dadada;border-bottom:1px solid #dadada;background:repeating-linear-gradient(to top,rgba(0,0,0,.07) 0,rgba(0,0,0,.07) 1px,transparent 1px,transparent 25px)}.ddd-bars{position:absolute;left:0;right:0;bottom:0;top:0;display:flex;align-items:flex-end;justify-content:space-around;gap:16px;padding:0 22px}.ddd-bar-wrap{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:64px;cursor:pointer}.ddd-bar-value{position:absolute;top:auto;color:#2d2d2d;font-size:12px;font-weight:900;transform:translateY(-7px)}.ddd-bar{width:72px;min-height:2px;background:#8a1b22;border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:opacity .15s, transform .15s}.ddd-bar-wrap:hover .ddd-bar{transform:translateY(-2px);opacity:.9}.ddd-bar.c1{background:#c43b47}.ddd-bar.c2{background:#d6525c}.ddd-bar.c3{background:#a03038}.ddd-label{position:absolute;bottom:-27px;color:#334155;font-size:13px;white-space:nowrap}.ddd-yaxis{position:absolute;left:0;top:14px;bottom:34px;width:28px;display:flex;flex-direction:column-reverse;justify-content:space-between;color:#334155;font-size:12px;text-align:right;padding-right:5px}.ddd-empty{padding:24px;text-align:center;color:#555;border:1px dashed #cfcfcf;border-radius:12px;background:#fafafa;margin-top:18px}.ddd-note{font-size:10px;color:#666;text-align:right;margin-top:2px}
+@media(max-width:1050px){.ddd-header{align-items:flex-start;flex-direction:column}.ddd-chart{overflow-x:auto}.ddd-plot{min-width:600px}.ddd-bar{width:58px}.ddd-bars{gap:12px}}
+
+
+/* Padronização solicitada: todo o dashboard com fonte Arial */
+html,body,button,input,select,textarea,table,th,td,div,span,p,h1,h2,h3,label,svg,text,tspan{font-family:Arial,'Segoe UI',sans-serif!important;}
+
+
+/* Fato Principal — mesmo modelo visual do gráfico Eventos por DDD */
+.fato-panel{background:#fff!important;color:#242424!important;border-radius:16px;box-shadow:0 6px 18px rgba(15,23,42,.10);padding:10px 14px 12px;min-height:365px;overflow:hidden}
+.fato-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.fato-title{font-size:18px;font-weight:900;color:#2b2b2b}.fato-chart{height:288px;position:relative;padding:14px 16px 50px 30px;margin-top:8px}.fato-plot{height:100%;position:relative;border-left:1px solid #dadada;border-bottom:1px solid #dadada;background:repeating-linear-gradient(to top,rgba(0,0,0,.07) 0,rgba(0,0,0,.07) 1px,transparent 1px,transparent 25px)}.fato-bars{position:absolute;left:0;right:0;bottom:0;top:0;display:flex;align-items:flex-end;justify-content:space-around;gap:14px;padding:0 18px}.fato-bar-wrap{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:76px;cursor:pointer}.fato-bar-value{position:absolute;top:auto;color:#2d2d2d;font-size:12px;font-weight:900;transform:translateY(-7px)}.fato-bar{width:70px;min-height:2px;background:#8a1b22;border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:opacity .15s, transform .15s}.fato-bar-wrap:hover .fato-bar{transform:translateY(-2px);opacity:.9}.fato-bar.c1{background:#c43b47}.fato-bar.c2{background:#d6525c}.fato-bar.c3{background:#a03038}.fato-label{position:absolute;bottom:-44px;color:#334155;font-size:11px;line-height:1.05;width:92px;text-align:center;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.fato-yaxis{position:absolute;left:0;top:14px;bottom:50px;width:28px;display:flex;flex-direction:column-reverse;justify-content:space-between;color:#334155;font-size:12px;text-align:right;padding-right:5px}.fato-empty{padding:24px;text-align:center;color:#555;border:1px dashed #cfcfcf;border-radius:12px;background:#fafafa;margin-top:18px}.fato-note{font-size:10px;color:#666;text-align:right;margin-top:2px}
+@media(max-width:1050px){.fato-chart{overflow-x:auto}.fato-plot{min-width:640px}.fato-bar{width:58px}.fato-bars{gap:12px}}
+
+
+/* Tabela FCA inserida abaixo do gráfico Municípios Reincidentes */
+.reinc-fca-title{margin:16px 0 6px;background:#c00000;color:#fff;font-weight:900;font-size:13px;padding:7px 9px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center}.reinc-fca-title small{font-size:11px;font-weight:700;opacity:.92}.reinc-fca-wrap{height:260px;overflow:auto;border:1px solid #d0d0d0;border-top:0;background:#fff;border-radius:0 0 8px 8px}.reinc-fca-table{width:100%;min-width:1250px;border-collapse:collapse;font-size:12px;color:#333}.reinc-fca-table th{position:sticky;top:0;background:#c00000!important;color:#fff!important;text-align:left;font-weight:900;padding:6px 7px;z-index:3;border-right:1px solid rgba(255,255,255,.25)}.reinc-fca-table td{padding:5px 7px;color:#333!important;border-bottom:1px solid #eee;white-space:nowrap}.reinc-fca-table tr:nth-child(even){background:#f3f3f3}.reinc-fca-table .txtlong{white-space:normal;min-width:300px}.reinc-fca-empty{padding:18px;text-align:center;color:#555;background:#fafafa;border:1px dashed #cfcfcf;border-radius:8px}
+
+
+/* Ajustes solicitados */
+.topfilters{display:none!important;}
+#baseInfo{display:none!important;}
+
+/* Informação de atualização/criação — lado direito, fonte reduzida e cor branca */
+header{position:sticky;}
+.header-meta{
+  position:absolute;
+  right:28px;
+  top:18px;
+  text-align:right;
+  color:#ffffff!important;
+  font-size:11px!important;
+  line-height:1.35;
+  font-weight:400;
+  max-width:360px;
+}
+.header-meta strong{color:#ffffff!important;font-size:11px!important;font-weight:700;}
+header h1, header p{padding-right:390px;}
+@media(max-width:850px){
+  .header-meta{position:static;text-align:left;margin-top:8px;max-width:none;}
+  header h1, header p{padding-right:0;}
+}
+
+/* Ajuste solicitado — tabela Municípios Reincidentes com barra de rolagem e Total de Quedas abaixo */
+.reinc-panel{overflow:visible!important;}
+.reinc-consolidado{
+  overflow:visible!important;
+  max-height:none!important;
+  height:auto!important;
+}
+.reinc-flex{display:block!important;}
+.matrix-wrap{
+  max-height:360px!important;
+  height:auto!important;
+  overflow:auto!important;
+  border:1px solid #e5e7eb;
+  border-radius:8px;
+}
+.reinc-matrix th{position:sticky!important;top:0!important;z-index:5!important;}
+.reinc-total-below{
+  margin-top:24px;
+  padding-top:14px;
+  border-top:1px solid #e5e7eb;
+}
+.reinc-total-below .reinc-subtitle.right{
+  margin-bottom:12px!important;
+  text-align:center;
+}
+
+/* Card executivo — maior Fato e Município ofensor por faixa de queda */
+.offensor-cards{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:14px;margin:0 0 18px;}
+.offensor-card{background:#f8fafc;color:#0f172a;border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);border-top:5px solid var(--blue);min-height:108px;}
+.offensor-card.red{border-top-color:var(--red)}.offensor-card.orange{border-top-color:var(--orange)}.offensor-card.purple{border-top-color:var(--purple)}.offensor-card.green{border-top-color:var(--green)}
+.offensor-card .label{font-size:11px;color:#64748b;text-transform:uppercase;font-weight:900;letter-spacing:.02em;}
+.offensor-card .value{font-size:18px;font-weight:900;margin-top:8px;line-height:1.15;color:#111827;word-break:break-word;}
+.offensor-card .sub{font-size:12px;color:#64748b;margin-top:7px;font-weight:700;}
+@media(max-width:1050px){.offensor-cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.offensor-cards{grid-template-columns:1fr}}
+
+/* Gráfico Total de Quedas em tamanho compacto */
+.reinc-total-below{
+  max-width:520px!important;
+  margin:18px auto 0!important;
+  padding-top:10px!important;
+}
+.reinc-total-below .reinc-subtitle.right{font-size:18px!important;margin-bottom:8px!important;}
+.reinc-total-below .reinc-bars{max-height:180px!important;height:auto!important;overflow:auto!important;margin-top:4px!important;}
+.reinc-total-below .reinc-bar-row{grid-template-columns:62px 1fr 24px!important;gap:6px!important;margin:6px 0!important;font-size:11px!important;}
+.reinc-total-below .reinc-bar-track{height:22px!important;}
+.reinc-total-below .reinc-bar{height:22px!important;}
+.reinc-total-below .reinc-bar-value{font-size:11px!important;}
+
+
+/* Cabeçalho principal ajustado conforme a imagem de referência */
+header{
+  position:sticky;
+  top:0;
+  z-index:9;
+  min-height:108px;
+  padding:20px 150px 14px 20px;
+  border-bottom:0;
+  background:#cf2424;
+  color:#ffffff;
+  box-shadow:none;
+  backdrop-filter:none;
+}
+header h1{
+  margin:0;
+  padding:0;
+  color:#ffffff;
+  font-family:Arial,'Segoe UI',sans-serif!important;
+  font-size:36px;
+  line-height:1.18;
+  font-weight:900;
+  letter-spacing:-0.5px;
+}
+header p{
+  margin:16px 0 0;
+  padding:0;
+  color:#ffffff;
+  font-family:Arial,'Segoe UI',sans-serif!important;
+  font-size:15px;
+  line-height:1.2;
+  font-weight:400;
+}
+.header-meta{
+  position:static;
+  display:inline;
+  color:#ffffff!important;
+  font-size:15px!important;
+  line-height:1.2;
+  font-weight:400;
+  text-align:left;
+  max-width:none;
+}
+.header-meta strong{
+  color:#ffffff!important;
+  font-size:15px!important;
+  font-weight:400;
+}
+.header-mainline{
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+.header-brand-icon{
+  position:absolute;
+  right:34px;
+  top:28px;
+  width:58px;
+  height:58px;
+}
+.header-brand-icon::before{
+  content:"";
+  position:absolute;
+  left:2px;
+  bottom:0;
+  width:18px;
+  height:18px;
+  border:7px solid #ffffff;
+  border-radius:50%;
+}
+.header-brand-icon::after{
+  content:"";
+  position:absolute;
+  left:28px;
+  top:4px;
+  width:34px;
+  height:7px;
+  background:#ffffff;
+  transform:rotate(-45deg);
+  transform-origin:left center;
+  box-shadow:-26px 15px 0 -1px #ffffff, 5px 26px 0 -1px #ffffff;
+}
+header .toolbar{
+  display:none!important;
+}
+@media(max-width:850px){
+  header{min-height:118px;padding:18px 72px 14px 18px;}
+  header h1{font-size:27px;line-height:1.15;}
+  header p,.header-meta,.header-meta strong{font-size:12px!important;}
+  header p{margin-top:12px;}
+  .header-brand-icon{right:16px;top:24px;transform:scale(.78);transform-origin:top right;}
+}
+
+
+/* Imagem encaminhada aplicada ao lado direito do título principal */
+.header-brand-icon{display:none!important;}
+.header-logo-enviado{
+  position:absolute;
+  right:24px;
+  top:14px;
+  width:84px;
+  height:84px;
+  object-fit:contain;
+  object-position:center;
+  display:block;
+}
+@media(max-width:850px){
+  .header-logo-enviado{
+    right:12px;
+    top:18px;
+    width:58px;
+    height:58px;
+  }
+}
+
+
+/* ===== Redesign clean e gerencial inspirado na referência enviada ===== */
+:root{--brand:#d9232e;--brand2:#a9141e;--ink:#1f2937;--muted2:#6b7280;--surface:#ffffff;--soft:#f4f6f8;--border:#e5e7eb;--shadow2:0 12px 30px rgba(17,24,39,.08)}
+html{scroll-behavior:smooth} body{background:var(--soft)!important;color:var(--ink)!important}
+header{position:relative!important;top:auto!important;min-height:286px!important;padding:26px 34px 34px!important;background:radial-gradient(circle at 78% 24%,rgba(217,35,46,.24),transparent 25%),linear-gradient(120deg,#292a2f 0%,#17181c 55%,#281517 100%)!important;border-bottom:0!important;overflow:hidden!important}
+header:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+.header-mainline{position:relative;display:block!important;max-width:980px;z-index:2}
+header h1{max-width:760px!important;font-size:43px!important;line-height:1.04!important;letter-spacing:-1.6px!important;padding:54px 0 0!important;color:#fff!important}
+header h1:after{content:"";display:block;width:74px;height:5px;border-radius:99px;background:linear-gradient(90deg,#ff4a55,#d9232e);margin-top:20px;box-shadow:0 8px 22px rgba(217,35,46,.38)}
+header p{position:relative;z-index:2;max-width:780px;margin:18px 0 0!important;color:#d1d5db!important;font-size:14px!important;line-height:1.6!important}
+.header-meta,.header-meta strong{font-size:13px!important;color:#d1d5db!important}.header-meta strong{color:#fff!important;font-weight:700!important}
+.header-logo-enviado{right:36px!important;top:30px!important;width:76px!important;height:76px!important;filter:drop-shadow(0 10px 24px rgba(0,0,0,.28))}
+.header-kicker{position:absolute;left:34px;top:25px;z-index:3;display:flex;align-items:center;gap:10px;color:#fff;font-size:14px;font-weight:800}.header-kicker b{color:#ff5962}.header-star{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--brand);box-shadow:0 8px 22px rgba(217,35,46,.4)}
+.header-nav{position:absolute;right:135px;top:38px;z-index:3;display:flex;gap:8px;align-items:center}.header-nav button{border:0;background:transparent;color:#d1d5db;font-size:12px;font-weight:800;padding:8px 10px;border-radius:9px;cursor:pointer}.header-nav button:hover{background:rgba(255,255,255,.08);color:#fff}.header-nav .nav-accent{background:var(--brand);color:#fff;padding:9px 13px}.header-nav .nav-accent:hover{background:#ef3540}
+.content{max-width:1540px;margin:-34px auto 0!important;padding:0 24px 48px!important;position:relative;z-index:4}
+.story{background:#fff!important;border:1px solid var(--border)!important;border-radius:18px!important;box-shadow:var(--shadow2)!important;padding:20px 22px!important;margin-bottom:16px!important}.story h2{color:#111827!important;font-size:20px!important}.story p{color:var(--muted2)!important;font-size:13px!important}
+.offensor-cards{gap:12px!important}.offensor-card{background:#fff!important;border:1px solid var(--border)!important;border-top:0!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(17,24,39,.06)!important;min-height:122px!important;position:relative;overflow:hidden}.offensor-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--brand)}.offensor-card.red:before{background:#dc2626}.offensor-card.orange:before{background:#f59e0b}.offensor-card.purple:before{background:#8b5cf6}.offensor-card.green:before{background:#10b981}.offensor-card .label{color:#7b818d!important}.offensor-card .value{font-size:19px!important}.offensor-card .sub{color:#8b92a0!important}
+.grid{gap:16px!important}.panel{background:#fff!important;border:1px solid var(--border)!important;border-radius:18px!important;box-shadow:var(--shadow2)!important;color:var(--ink)!important}.panel h3{color:#111827!important;font-size:18px!important}.hint{color:var(--muted2)!important}
+.isolados-panel{border:1px solid var(--border)!important}.isolados-view{border-radius:18px!important}.isolados-sidebar{background:linear-gradient(180deg,#d9232e,#b3151f)!important;border-radius:18px 0 0 18px!important}.iso-reset{border-radius:8px!important}.isolados-title,.reinc-title{letter-spacing:-.6px}.isolados-table-title,.reinc-fca-title{background:linear-gradient(90deg,#d9232e,#b3151f)!important}.isolados-table th,.reinc-fca-table th,.reinc-matrix th{background:#c91f29!important}
+.reinc-filterline label{color:#596273!important}.reinc-filterline select{background:#fff!important;color:#273142!important;border:1px solid #d8dde5!important}.reinc-consolidado{border:1px solid #edf0f3!important}.ddd-panel,.fato-panel{border:1px solid var(--border)!important;box-shadow:var(--shadow2)!important}.ddd-title,.fato-title{letter-spacing:-.2px}
+.panel.wide{margin-top:16px!important}.tablewrap{border:1px solid var(--border)!important;background:#fff!important}table:not(.isolados-table):not(.reinc-matrix):not(.reinc-fca-table) th{background:#25272d!important;color:#fff!important}table:not(.isolados-table):not(.reinc-matrix):not(.reinc-fca-table) td{color:#334155!important;background:#fff!important;border-bottom:1px solid #eef0f3!important}
+.footer{color:#8b92a0!important;padding:12px 4px!important}.warn{background:#fff8e6!important;color:#7a5410!important;border-left-color:#f5b82e!important}
+@media(max-width:1050px){header{min-height:300px!important}.header-nav{display:none}.content{margin:-24px auto 0!important}.isolados-view{grid-template-columns:112px 1fr!important}}
+@media(max-width:650px){header{min-height:310px!important;padding:22px 18px 30px!important}.header-kicker{left:18px;top:20px}.header-logo-enviado{right:16px!important;top:18px!important;width:54px!important;height:54px!important}header h1{font-size:32px!important;padding-top:68px!important}header p{font-size:12px!important}.content{padding:0 12px 32px!important}.story{padding:17px!important}.isolados-view{display:block!important}.isolados-sidebar{min-height:auto!important;border-radius:18px 18px 0 0!important}.isolados-icon{display:none}.isolados-filter{display:inline-block;margin-right:8px}.offensor-cards{grid-template-columns:1fr!important}}
+
+
+/* Correção de sobreposição da visão executiva */
+.content{margin:0 auto!important;padding-top:24px!important;position:relative!important;z-index:1!important}
+.story{margin-top:0!important;position:relative!important;z-index:2!important;overflow:visible!important}
+.story h2{margin-top:0!important;padding-top:0!important;line-height:1.3!important}
+@media(max-width:1050px){.content{margin:0 auto!important;padding-top:20px!important}}
+@media(max-width:650px){.content{margin:0 auto!important;padding-top:16px!important}}
+
+
+/* Ajuste gerencial: gráfico compacto e FCA com visão total */
+.isolados-panel{min-height:0!important;overflow:visible!important}
+.isolados-view{grid-template-columns:104px minmax(0,1fr)!important;min-height:0!important;overflow:visible!important;border:1px solid #e5e7eb!important;box-shadow:0 12px 30px rgba(17,24,39,.07)!important}
+.isolados-sidebar{min-height:0!important;padding:18px 12px!important;background:linear-gradient(180deg,#d9232e,#b3151f)!important}
+.isolados-icon{height:82px!important;transform:scale(.7);transform-origin:top left;margin-bottom:-2px!important}
+.isolados-filter{margin:8px 0!important}.isolados-filter label{background:transparent!important;padding:0 0 4px!important;font-size:11px!important}.isolados-filter select,.iso-reset{width:80px!important;border-radius:8px!important}
+.isolados-body{padding:18px 20px 20px!important;overflow:visible!important;min-width:0!important}
+.isolados-title{font-size:27px!important;color:#374151!important;margin-bottom:0!important}.isolados-subtitle{margin-bottom:4px!important}
+.isolados-bars{height:190px!important;gap:46px!important;padding:4px 20px 0!important;overflow:visible!important;border-bottom:1px solid #edf0f3;background:linear-gradient(to top,#fafafa,transparent)}
+.iso-bar-item{min-width:120px!important}.iso-bar{width:92px!important;border:0!important;border-radius:8px 8px 2px 2px!important;background:linear-gradient(180deg,#e5e7eb,#d3d7dc)!important;box-shadow:none!important}.iso-bar.active{background:linear-gradient(180deg,#ef3b46,#c91420)!important}.iso-bar-val{font-size:14px!important;color:#374151!important}.iso-bar-label{font-size:12px!important;font-weight:800!important;color:#596273!important}
+.isolados-table-title{margin-top:14px!important;border-radius:9px 9px 0 0!important;padding:8px 10px!important;background:linear-gradient(90deg,#d9232e,#b3151f)!important}
+.isolados-table-wrap{height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:visible!important;border:1px solid #e5e7eb!important;border-top:0!important;border-radius:0 0 10px 10px!important}
+.isolados-table{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:10px!important}
+.isolados-table th{padding:7px 5px!important;font-size:10px!important;position:sticky!important;top:0!important}
+.isolados-table td{padding:7px 5px!important;vertical-align:top!important;line-height:1.28!important;white-space:normal!important;overflow-wrap:anywhere!important;border-bottom:1px solid #edf0f3!important}
+.isolados-table .txtlong{white-space:normal!important;min-width:0!important}
+.isolados-table th:nth-child(1),.isolados-table td:nth-child(1){width:11%!important}
+.isolados-table th:nth-child(2),.isolados-table td:nth-child(2){width:4%!important;text-align:center}
+.isolados-table th:nth-child(3),.isolados-table td:nth-child(3){width:5%!important;text-align:center}
+.isolados-table th:nth-child(4),.isolados-table td:nth-child(4){width:12%!important}
+.isolados-table th:nth-child(5),.isolados-table td:nth-child(5){width:12%!important}
+.isolados-table th:nth-child(6),.isolados-table td:nth-child(6){width:29%!important}
+.isolados-table th:nth-child(7),.isolados-table td:nth-child(7){width:8%!important}
+.isolados-table th:nth-child(8),.isolados-table td:nth-child(8){width:10%!important}
+.isolados-table th:nth-child(9),.isolados-table td:nth-child(9){width:9%!important}
+.isolados-table tbody tr:nth-child(even){background:#f7f8fa!important}.isolados-table tbody tr:hover{background:#fff3f4!important}
+@media(max-width:900px){.isolados-view{display:block!important}.isolados-sidebar{display:flex!important;align-items:end!important;gap:10px!important;border-radius:18px 18px 0 0!important}.isolados-icon{display:none!important}.isolados-filter{margin:0!important}.isolados-bars{gap:20px!important}.isolados-table{min-width:980px!important;table-layout:fixed!important}}
+
+
+/* FCA com área compacta e barra de rolagem vertical */
+.isolados-table-wrap{height:360px!important;max-height:360px!important;overflow-y:auto!important;overflow-x:auto!important;scrollbar-gutter:stable!important}
+.isolados-table-wrap::-webkit-scrollbar{width:10px;height:10px}
+.isolados-table-wrap::-webkit-scrollbar-track{background:#f1f3f5;border-radius:10px}
+.isolados-table-wrap::-webkit-scrollbar-thumb{background:#b8bec7;border-radius:10px;border:2px solid #f1f3f5}
+.isolados-table-wrap::-webkit-scrollbar-thumb:hover{background:#8c95a1}
+.isolados-table-wrap{scrollbar-width:thin;scrollbar-color:#b8bec7 #f1f3f5}
+.isolados-table th{position:sticky!important;top:0!important;z-index:5!important}
+@media(max-width:650px){.isolados-table-wrap{height:320px!important;max-height:320px!important}}
+
+
+/* Navegação por abas */
+.header-nav{display:none!important}.dashboard-tabs{display:flex;gap:8px;max-width:1540px;margin:0 auto;padding:14px 24px 0;overflow-x:auto;scrollbar-width:thin}.dashboard-tab{border:1px solid #e1e5ea;background:#fff;color:#596273;padding:11px 16px;border-radius:12px 12px 0 0;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;transition:.2s}.dashboard-tab:hover{color:#c91f29;background:#fff7f7}.dashboard-tab.active{background:#d9232e;color:#fff;border-color:#d9232e;box-shadow:0 7px 18px rgba(217,35,46,.2)}.tab-pane{display:none}.tab-pane.active{display:block}.tab-pane>.panel,.tab-pane>.story,.tab-pane>.offensor-cards,.tab-pane>.warn{margin-top:16px!important}.tab-intro{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px 20px;margin-top:16px;box-shadow:0 8px 24px rgba(17,24,39,.06)}.tab-intro h2{margin:0 0 5px;color:#1f2937;font-size:21px}.tab-intro p{margin:0;color:#6b7280;font-size:13px}.glossary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}.glossary-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(17,24,39,.05)}.glossary-card h3{margin:0 0 12px;color:#c91f29;font-size:17px}.glossary-card dl{margin:0}.glossary-card dt{font-weight:900;color:#273142;margin-top:10px;font-size:13px}.glossary-card dd{margin:3px 0 0;color:#667085;font-size:12px;line-height:1.45}.glossary-note{margin-top:16px;background:#fff8e6;border-left:4px solid #f5b82e;padding:14px 16px;border-radius:10px;color:#6b5520;font-size:12px}.tab-pane .grid{display:block!important}.tab-pane .grid>.panel{margin-top:16px!important}.tab-pane .isolados-panel,.tab-pane .reinc-panel{grid-column:auto!important}@media(max-width:650px){.dashboard-tabs{padding:10px 12px 0}.dashboard-tab{padding:10px 12px}.glossary-grid{grid-template-columns:1fr}}
+
+
+/* Filtros exclusivos da aba FCA geral */
+.fca-filterbar{display:grid;grid-template-columns:repeat(3,minmax(170px,1fr)) auto;gap:12px;align-items:end;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px 16px;margin:14px 0;box-shadow:0 7px 20px rgba(17,24,39,.05)}.fca-filterbar label{display:block;color:#596273;font-size:11px;font-weight:900;margin-bottom:5px;text-transform:uppercase}.fca-filterbar select{width:100%;padding:10px 11px;border:1px solid #d5dae1;border-radius:9px;background:#fff;color:#273142;font-size:12px}.fca-filterbar button{height:38px;border:0;border-radius:9px;background:#d9232e;color:#fff;padding:0 18px;font-weight:900;cursor:pointer}.fca-filterbar button:hover{background:#b91520}.fca-filter-count{grid-column:1/-1;color:#6b7280;font-size:11px;margin-top:-3px}@media(max-width:760px){.fca-filterbar{grid-template-columns:1fr}.fca-filter-count{grid-column:1}.fca-filterbar button{width:100%}}
+
+
+/* Coluna com as datas da reincidência no FCA geral */
+#tab-fca table th,#tab-fca table td{vertical-align:top}#tab-fca table th:nth-child(8),#tab-fca table td:nth-child(8){min-width:260px;white-space:normal!important;line-height:1.35}
+</style>
+
+<style id="agenda360-padronizacao">
+:root{--bg:#f4f7fb!important;--card:#fff!important;--ink:#082b52!important;--muted:#758ba6!important;--blue:#2788dc!important;--red:#ed0a22!important;--green:#18aa7c!important;--orange:#f59e0b!important;--purple:#7c5ce0!important;--radius:14px!important;--shadow:0 6px 20px rgba(27,62,99,.08)!important}
+*{box-sizing:border-box}body{font-family:Inter,"Segoe UI",Arial,sans-serif!important;background:var(--bg)!important;color:var(--ink)!important;font-size:13px!important}
+header{position:relative!important;top:auto!important;min-height:108px!important;padding:16px 28px 14px 108px!important;background:#fff!important;border-bottom:1px solid #dfe7f1!important;box-shadow:0 3px 14px rgba(27,62,99,.06)!important;overflow:visible!important}
+header:before{display:none!important}.header-logo-enviado{display:block!important;position:absolute!important;left:24px!important;top:17px!important;width:66px!important;height:66px!important;object-fit:contain!important;border-radius:50%!important;filter:drop-shadow(0 3px 6px rgba(0,0,0,.12))!important}
+.header-mainline{max-width:none!important}.header-mainline h1,header h1{padding:0!important;margin:3px 0 0!important;font-size:24px!important;line-height:1.15!important;letter-spacing:-.7px!important;color:#092b50!important}.header-mainline h1:after,header h1:after{display:none!important}
+header p{margin:7px 0 0!important;padding:0!important;max-width:none!important;color:#7288a3!important;font-size:11px!important;line-height:1.4!important}.header-meta,.header-meta strong{color:#7288a3!important;font-size:11px!important}
+.header-nav{position:absolute!important;right:28px!important;top:24px!important;display:flex!important;gap:7px!important;flex-wrap:wrap!important}.header-nav button{min-height:42px!important;padding:0 17px!important;border:1px solid #d9e3ef!important;border-radius:10px!important;background:#f1f5fa!important;color:#45617e!important;font-size:12px!important;font-weight:800!important;box-shadow:none!important}.header-nav button:hover,.header-nav .nav-accent{background:#ed0a22!important;border-color:#ed0a22!important;color:#fff!important}
+.layout{background:var(--bg)!important}.layout>aside{background:#fff!important;border-right:1px solid #dfe7f1!important;padding:18px 14px!important}.nav button{background:#f2f6fb!important;border:1px solid #dce5ef!important;color:#48637f!important;border-radius:10px!important;font-weight:750!important}.nav button.active,.nav button:hover{background:#ed0a22!important;border-color:#ed0a22!important;color:#fff!important}
+.filters{border-top:1px solid #e4ebf3!important;padding-top:12px!important}.filters label{color:#48637f!important;font-weight:800!important}.filters select,.filters input,.topfilters select,.topfilters input,.isolados-filter select,.reinc-filterline select,.ddd-filter select{background:#fff!important;color:#163b61!important;border:1px solid #cfdae7!important;border-radius:9px!important;box-shadow:0 1px 2px rgba(10,45,80,.03)!important}
+.content{padding:22px 24px 48px!important}.story{background:#fff!important;border:1px solid #dce5ef!important;border-left:4px solid #ed0a22!important;border-radius:14px!important;box-shadow:var(--shadow)!important}.story h2{color:#092b50!important;font-size:20px!important}.story p{color:#6e849f!important}
+.kpis{gap:14px!important}.kpi{border:1px solid #dbe5ef!important;border-radius:14px!important;box-shadow:var(--shadow)!important;padding:17px 18px!important;min-height:124px!important}.kpi:before{width:4px!important}.kpi .label{color:#48637f!important;text-transform:none!important;font-size:12px!important}.kpi .value{color:#061f3d!important;font-size:31px!important}.kpi .sub{color:#8193a9!important}.kpi.red .value{color:#ed0a22!important}
+.panel,.isolados-panel,.reinc-panel,.ddd-panel,.fato-panel,.glossary-card,.offensor-card{background:#fff!important;border:1px solid #dbe5ef!important;border-radius:14px!important;box-shadow:var(--shadow)!important;color:#173b60!important}.panel h3,.isolados-title,.reinc-title,.ddd-title,.fato-title{color:#082b52!important;font-weight:900!important}.panel p,.isolados-subtitle,.ddd-note,.fato-note,.reinc-note{color:#7890aa!important}
+.btn,button.btn{border-radius:9px!important;background:#fff!important;border:1px solid #cbd8e6!important;color:#173b60!important;font-weight:800!important}.btn:hover,.btn.danger{background:#ed0a22!important;border-color:#ed0a22!important;color:#fff!important}.btn.secondary{background:#eef4fa!important;color:#315675!important}
+.tablewrap,.isolados-table-wrap,.reinc-fca-wrap{border:1px solid #dde6ef!important;border-radius:12px!important;background:#fff!important}table{color:#294968!important}th{background:#eef4f9!important;color:#315472!important;border-color:#dbe5ee!important}td{border-color:#e7edf4!important}tbody tr:nth-child(even){background:#f8fafc!important}tbody tr:hover{background:#fff2f4!important}
+.badge{border-radius:999px!important}.badge.red,.danger{background:#ffe5e9!important;color:#ed0a22!important}.badge.green{background:#dff7ee!important;color:#087c58!important}
+.barItem,.iso-bar-item{background:#edf3f8!important;border-radius:8px!important}.iso-bar,.ddd-bar,.fato-bar{background:linear-gradient(90deg,#ed0a22,#ff5263)!important;border-radius:8px!important}.iso-bar-item.selected{outline:2px solid #ed0a22!important}
+.note,.hint,.warn{border-radius:10px!important}.warn{background:#fff3dc!important;border-color:#f4cf81!important;color:#8a5a00!important}.footer,footer{color:#768ba4!important}
+#baseInfo{background:#e5f7ef!important;border:1px solid #b7ead5!important;color:#087a57!important;border-radius:9px!important;font-weight:800!important;padding:9px 12px!important}
+@media(max-width:1100px){header{padding-right:24px!important}.header-nav{position:static!important;margin-top:12px!important}.layout{grid-template-columns:220px minmax(0,1fr)!important}}
+@media(max-width:760px){header{padding:92px 16px 14px!important}.header-logo-enviado{left:16px!important;top:16px!important}.header-nav{display:grid!important;grid-template-columns:1fr 1fr!important}.layout{display:block!important}.layout>aside{border-right:0!important;border-bottom:1px solid #dfe7f1!important}.content{padding:16px!important}.kpis{grid-template-columns:1fr!important}}
+</style>
+</head>
+<body>
+<header><nav class="header-nav" aria-label="Atalhos do dashboard"><button type="button" onclick="document.getElementById('cardsFatoMunicipio').scrollIntoView()">Resumo</button><button type="button" onclick="document.getElementById('chartFaixa').scrollIntoView()">Municípios</button><button type="button" onclick="document.getElementById('chartReinc').scrollIntoView()">Reincidência</button><button type="button" class="nav-accent" onclick="document.getElementById('table4h').scrollIntoView()">Ver FCA</button></nav><div class="header-mainline"><h1>Municípios isolados SPI</h1></div><p>Planejamento Técnico · Indicadores gerenciais | <span class="header-meta"><strong>Data da Última atualização:</strong> 02/12/2026 | <strong>Criado por:</strong> Cristiane Sanchez da Silva de Jesus</span></p><img class="header-logo-enviado" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVgAAAFeCAYAAADANQddAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyZpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDIxIDc5LjE1NTc3MiwgMjAxNC8wMS8xMy0xOTo0NDowMCAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIDIwMTQgKFdpbmRvd3MpIiB4bXBNTTpJbnN0YW5jZUlEPSJ4bXAuaWlkOkY3OTMyQjg0REVGMTExRTRBRTcyRDlFRTZGNUE3MzE1IiB4bXBNTTpEb2N1bWVudElEPSJ4bXAuZGlkOkY3OTMyQjg1REVGMTExRTRBRTcyRDlFRTZGNUE3MzE1Ij4gPHhtcE1NOkRlcml2ZWRGcm9tIHN0UmVmOmluc3RhbmNlSUQ9InhtcC5paWQ6Rjc5MzJCODJERUYxMTFFNEFFNzJEOUVFNkY1QTczMTUiIHN0UmVmOmRvY3VtZW50SUQ9InhtcC5kaWQ6Rjc5MzJCODNERUYxMTFFNEFFNzJEOUVFNkY1QTczMTUiLz4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz5fDaN4AAAf4UlEQVR42uyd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" alt="Identidade visual do cabeçalho"><div class="toolbar"><button class="btn" onclick="document.getElementById('csvFile').click()"></button><input id="csvFile" class="file" type="file" accept=".csv,.txt" onchange="loadCSVFile(event)"><button class="btn secondary" onclick="showSection('dados')"></button><button class="btn secondary" onclick="exportCSV(viewRows(),'base_filtrada_fca.csv')">Exportar base filtrada</button><button class="btn secondary" onclick="exportCSV(fcaRows(),'tabela_fca_municipios.csv')">Exportar FCA</button><button class="btn danger" onclick="clearAllFilters()">Limpar filtros</button><span id="baseInfo" class="note" style="display:none"></span></div></header>
+<div class="layout"><main class="content">
+
+<div class="topfilters">
+  <div class="filters">
+    <div><label>MES/ANO</label><select id="fMesAno" onchange="applyFilters()"></select></div>
+    <div><label>&gt;4hrs</label><select id="f4hrs" onchange="applyFilters()"></select></div>
+    <div><label>Regional/CN</label><select id="fRegional" onchange="applyFilters()"></select></div>
+    <div><label>Município</label><select id="fMunicipio" onchange="applyFilters()"></select></div>
+    <div><label>Faixa da queda</label><select id="fFaixa" onchange="applyFilters()"><option value="">Todas</option><option value="Acima de 4h">Acima de 4h</option><option value="Até 4h">Até 4h</option></select></div>
+    <div><label>Reincidência</label><select id="fReinc" onchange="applyFilters()"><option value="">Todos</option><option value="Reincidente">Reincidente</option><option value="Não reincidente">Não reincidente</option></select></div>
+  </div>
+</div>
+<section id="resumo" class="section active"><div class="story"><h2>Visão executiva das quedas por duração</h2><p>Acompanhe os municípios com quedas <b>acima de 4 horas</b>, <b>até 4 horas</b> e os casos reincidentes em uma leitura única e objetiva.</p></div><div id="dataWarning" class="warn" style="display:none"></div><div id="cardsFatoMunicipio" class="offensor-cards"></div><div class="grid"><div class="panel isolados-panel"><div id="chartFaixa" class="isolados-view"></div></div><div class="panel reinc-panel"><h3>Municípios Reincidentes Acima e Abaixo de 4hrs</h3><p class="hint">Visão consolidada dos municípios isolados por mês, com filtro &gt;4hrs. A tabela considera somente municípios com mais de 2 quedas.</p><div class="reinc-filterline"><div><label>Ano</label><select id="fAnoChartReinc" onchange="renderAll()"></select></div><div><label>CN</label><select id="fCNChartReinc" onchange="renderAll()"><option value="">Todos</option></select></div><div><label>Município</label><select id="fMunicipioChartReinc" onchange="renderAll()"><option value="">Todos</option></select></div><div><label>&gt;4hrs</label><select id="f4hrsChartReinc" onchange="renderAll()"><option value="SIM" selected>SIM</option><option value="">Todos</option><option value="NÃO">NÃO</option></select></div></div><div id="chartReinc" class="reinc-consolidado"></div><div class="reinc-fca-title"><span>FCA</span></div><div id="tableFCAReinc" class="reinc-fca-wrap"></div></div><div class="panel ddd-panel"><div class="ddd-header"><div class="ddd-title-wrap"><span class="ddd-title">Eventos por DDD</span></div><div class="ddd-filter"><label>Ano</label><select id="fAnoEventosDDD" onchange="renderAll()"></select><label>&gt;4hrs</label><select id="f4hrsEventosDDD" onchange="renderAll()"><option value="">Todos</option><option value="SIM">SIM</option><option value="NÃO">NÃO</option></select></div></div><div id="chartRegional4h" class="ddd-chart"></div></div><div class="panel fato-panel"><div class="fato-header"><span class="fato-title">Fato Principal</span></div><div id="chartCausa" class="fato-chart"></div></div></div>
+<!-- Tabelas consolidadas abaixo dos gráficos -->
+
+<div class="panel wide" style="margin-top:16px"><h3>Detalhe FCA — Acima e Até 4h</h3><div id="table4h" class="tablewrap"></div></div>
+</section>
+<div class="footer">HTML único — FCA Municípios Isolados | Regra de duração: acima de 4h x até 4h</div></main></div>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+var sections=[];
+var rawData=[];
+var aliases={municipio:['MUNICIPIO','municipio','município','cidade','localidade','loc','nome_municipio'],regional:['CN','regional','cn','cluster','regiao','região'],uf:['UF','uf','estado'],data:['INICIO','inicio','início','data','dt','data_evento','abertura','data_inicio'],tempo:['DURACAO','duracao','duração','tempo','tempo_isolado','horas','hrs','queda_horas','tempo_queda','tempo_de_queda','tempo_indisp','indisponibilidade'],causa:['CAUSA','causa','motivo','origem','evento','causa_raiz','problema'],fato:['FATO','fato','tipo_fato','categoria_fato'],status:['status','situacao','situação'],responsavel:['responsavel','responsável','area','área','owner'],prazo:['PRAZO','prazo','vencimento','data_prazo'],acao:['ACAO','acao','ação','plano','plano_acao','plano_de_acao'],sla:['sla','status_sla','prazo_sla'],mesano:['MES/ANO','mes/ano','mes_ano','mês/ano','competencia','competência'],quatrohrs:['>4H','>4h','>4hrs','>4HRS','4H','4h','maior_4h','maior que 4h']};
+function norm(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')}
+var chartSelections={causa:''};
+function val(r,f){var ks=Object.keys(r),a=aliases[f]||[f];for(var i=0;i<a.length;i++){var k=ks.find(function(x){return norm(x)==norm(a[i])});if(k!==undefined)return r[k]}return ''}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
+function parseHours(x){if(x===null||x===undefined||String(x).trim()==='')return null;var s=String(x).trim().toLowerCase();var hm=s.match(/^(\d{1,3}):(\d{2})(?::\d{2})?$/);if(hm)return (+hm[1])+(+hm[2]/60);var h=0,m=0;var mh=s.match(/(\d+(?:[\.,]\d+)?)\s*hora/);var mm=s.match(/(\d+(?:[\.,]\d+)?)\s*min/);if(mh)h=parseFloat(mh[1].replace(',','.'));if(mm)m=parseFloat(mm[1].replace(',','.'));if(mh||mm)return h+(m/60);s=s.replace(/\./g,'').replace(',','.').replace(/[^0-9.\-]/g,'');var n=parseFloat(s);return isNaN(n)?null:n}
+function parseDate(v){if(!v)return null;var s=String(v).trim(),m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);if(m){var y=+m[3];if(y<100)y+=2000;return new Date(y,+m[2]-1,+m[1])}var d=new Date(s);return isNaN(d)?null:d}
+function parseDateBR(v){
+ if(!v)return null;
+ var s=String(v).trim();
+ var d=parseDate(s);if(d)return d;
+ var meses={JANEIRO:0,FEVEREIRO:1,MARCO:2,'MARÇO':2,ABRIL:3,MAIO:4,JUNHO:5,JULHO:6,AGOSTO:7,SETEMBRO:8,OUTUBRO:9,NOVEMBRO:10,DEZEMBRO:11};
+ var m=s.toUpperCase().match(/^([A-ZÁÉÍÓÚÂÊÔÃÕÇ]+)\s*[\/-]\s*(\d{4})$/);
+ if(m&&meses[m[1]]!==undefined)return new Date(Number(m[2]),meses[m[1]],1);
+ return null;
+}
+function monthName(v){var d=parseDateBR(v);return d?String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear():'Sem data'}function year(v){var d=parseDateBR(v);return d?d.getFullYear():''}
+function initNav(){}
+function showSection(id){setTimeout(renderAll,30)}
+function csvParse(text){var rows=[],row=[],cur='',q=false;for(var i=0;i<text.length;i++){var ch=text[i],nx=text[i+1];if(ch=='"'){if(q&&nx=='"'){cur+='"';i++}else q=!q}else if((ch==';'||ch==',')&&!q){row.push(cur);cur=''}else if((ch=='\n'||ch=='\r')&&!q){if(ch=='\r'&&nx=='\n')i++;row.push(cur);if(row.some(function(x){return String(x).trim()!==''}))rows.push(row);row=[];cur=''}else cur+=ch}row.push(cur);if(row.some(function(x){return String(x).trim()!==''}))rows.push(row);if(!rows.length)return[];var h=rows[0].map(function(x){return x.trim()});return rows.slice(1).map(function(r){var o={};h.forEach(function(k,i){o[k]=r[i]||''});return o})}
+function loadCSVFile(e){var f=e.target.files[0];if(!f)return;var reader=new FileReader();reader.onload=function(ev){rawData=csvParse(ev.target.result);afterLoad('CSV importado: '+f.name)};reader.readAsText(f,'UTF-8')}
+function loadCSVPaste(){rawData=csvParse(document.getElementById('csvInput').value);afterLoad('CSV colado')}
+function loadJSONPaste(){try{var j=JSON.parse(document.getElementById('jsonInput').value);rawData=Array.isArray(j)?j:[j];afterLoad('JSON colado')}catch(e){alert('JSON inválido: '+e.message)}}
+function enrichRows(rows){var counts={};rows.forEach(function(r){var m=val(r,'municipio')||'Não informado';counts[m]=(counts[m]||0)+1});return rows.map(function(r){var h=parseHours(val(r,'tempo'));var m=val(r,'municipio')||'Não informado';var faixa=h===null?'':(h>4?'Acima de 4h':'Até 4h');var o=Object.assign({},r);o.Municipio_Identificado=m;o.Duracao_horas=h===null?'':Number(h.toFixed(2));o.Faixa_Queda=faixa;o.Qtd_Ocorrencias_Municipio=counts[m];o.Reincidencia=counts[m]>1?'Reincidente':'Não reincidente';return o})}
+function afterLoad(src){rawData=rawData.map(function(r){var o={};Object.keys(r).forEach(function(k){o[k.trim()]=String(r[k]||'').trim()});return o});populateFilters();applyFilters();var bi=document.getElementById('baseInfo'); if(bi){bi.textContent=''; bi.style.display='none';}showSection('resumo')}
+function distinct(f){var arr=Array.from(new Set(rawData.map(function(r){return String(f=='mesano'?val(r,'mesano'):f=='quatrohrs'?val(r,'quatrohrs'):val(r,f)).trim()}).filter(Boolean)));if(f=='mesano'){arr.sort(function(a,b){var da=parseDate(a),db=parseDate(b);return(da?da.getTime():0)-(db?db.getTime():0)})}else if(f=='quatrohrs'){arr.sort(function(a,b){return (a=='SIM'?-1:1)-(b=='SIM'?-1:1)})}else{arr.sort()}return arr}
+function fillSelect(id,arr){document.getElementById(id).innerHTML='<option value="">Todos</option>'+arr.map(function(x){return'<option>'+esc(x)+'</option>'}).join('')}
+function populateFilters(){fillSelect('fMesAno',distinct('mesano'));fillSelect('f4hrs',distinct('quatrohrs'));fillSelect('fRegional',distinct('regional'));fillSelect('fMunicipio',distinct('municipio'))}
+function applyFilters(){enriched=enrichRows(rawData);var f={mesano:fMesAno.value,quatrohrs:f4hrs.value,regional:fRegional.value,municipio:fMunicipio.value,faixa:fFaixa.value,reinc:fReinc.value,causa:chartSelections.causa};data=enriched.filter(function(r){var fato=(val(r,'fato')||r['FATO']||'Não informado');return(!f.mesano||val(r,'mesano')==f.mesano)&&(!f.quatrohrs||val(r,'quatrohrs')==f.quatrohrs)&&(!f.regional||val(r,'regional')==f.regional)&&(!f.municipio||val(r,'municipio')==f.municipio)&&(!f.faixa||r.Faixa_Queda==f.faixa)&&(!f.reinc||r.Reincidencia==f.reinc)&&(!f.causa||fato==f.causa)});renderAll()}
+function clearAllFilters(){['fMesAno','f4hrs','fRegional','fMunicipio','fFaixa','fReinc','fAnoEventosDDD','f4hrsEventosDDD','fAnoChartReinc','fCNChartReinc','fMunicipioChartReinc','f4hrsChartReinc'].forEach(function(id){var el=document.getElementById(id);if(el)el.value=''});chartSelections={causa:''};applyFilters()}
+function group(rows,key){var m={};rows.forEach(function(r){var k=key(r)||'Não informado';m[k]=(m[k]||0)+1});return Object.entries(m).sort(function(a,b){return b[1]-a[1]})}
+function summaryByMunicipio(rows){var map={};rows.forEach(function(r){var m=r.Municipio_Identificado;if(!map[m])map[m]={Municipio:m,Regional:val(r,'regional')||'',UF:val(r,'uf')||'',Ocorrencias:0,Acima_4h:0,Ate_4h:0,Sem_Duracao:0,Tempo_Total_h:0,Maior_Duracao_h:0,Causas:{},Status:val(r,'status')||''};var o=map[m];o.Ocorrencias++;var h=parseHours(val(r,'tempo'));if(h===null)o.Sem_Duracao++;else{o.Tempo_Total_h+=h;if(h>o.Maior_Duracao_h)o.Maior_Duracao_h=h;if(h>4)o.Acima_4h++;else o.Ate_4h++}var c=val(r,'causa')||'Não informado';o.Causas[c]=(o.Causas[c]||0)+1});return Object.values(map).map(function(o){var causa=Object.entries(o.Causas).sort(function(a,b){return b[1]-a[1]})[0]||['Não informado',0];o.Causa_Principal=causa[0];o.Tempo_Total_h=Number(o.Tempo_Total_h.toFixed(2));o.Maior_Duracao_h=Number(o.Maior_Duracao_h.toFixed(2));o.Reincidencia=o.Ocorrencias>1?'Reincidente':'Não reincidente';o.Classificacao=o.Acima_4h>0?'Acima de 4h':(o.Ate_4h>0?'Até 4h':'');return o}).sort(function(a,b){return b.Acima_4h-a.Acima_4h||b.Ocorrencias-a.Ocorrencias||b.Maior_Duracao_h-a.Maior_Duracao_h})}
+function fcaRows(){return summaryByMunicipio(data).map(function(o){return{Municipio:o.Municipio,Regional:o.Regional,UF:o.UF,Ocorrencias:o.Ocorrencias,Quedas_Acima_4h:o.Acima_4h,Quedas_Ate_4h:o.Ate_4h,Tempo_Total_h:o.Tempo_Total_h,Maior_Duracao_h:o.Maior_Duracao_h,Reincidencia:o.Reincidencia,Causa_Principal:o.Causa_Principal,Fato:'Município apresentou '+o.Ocorrencias+' ocorrência(s), sendo '+o.Acima_4h+' acima de 4h e '+o.Ate_4h+' até 4h.',Causa_Provavel:o.Causa_Principal,Ação_Recomendada:o.Acima_4h>0||o.Reincidencia=='Reincidente'?'Abrir/acompanhar FCA, validar causa raiz, plano de contenção e prazo de recuperação.':'Manter monitoramento preventivo e validar fechamento do evento.',Responsavel:'',Prazo:'',Status_FCA:'Pendente'}})}
+function viewRows(){return data}
+
+function rowMesAnoYear(r){var d=parseDateBR(val(r,'mesano'));return d?String(d.getFullYear()):''}
+function populateChartYearFilter(rows){var el=document.getElementById('fAnoChartReinc');if(!el)return '';var current=el.value;var years=Array.from(new Set(rows.map(function(r){return rowMesAnoYear(r)}).filter(Boolean))).sort();el.innerHTML='<option value="">Todos</option>'+years.map(function(y){return'<option value="'+esc(y)+'">'+esc(y)+'</option>'}).join('');if(years.includes(current))el.value=current;return el.value}
+
+
+var isoFaixaSelection='';
+function mesAnoKey(r){var raw=String(val(r,'mesano')||r['MES/ANO']||'').trim();var m=raw.match(/(\d{2})\/(\d{2})\/(\d{4})/);if(m)return m[3]+'-'+m[2];var nomes={JANEIRO:'01',FEVEREIRO:'02',MARCO:'03',MARÇO:'03',ABRIL:'04',MAIO:'05',JUNHO:'06',JULHO:'07',AGOSTO:'08',SETEMBRO:'09',OUTUBRO:'10',NOVEMBRO:'11',DEZEMBRO:'12'};var t=raw.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');var n=t.match(/^([A-Z]+)\/(\d{4})$/);if(n&&nomes[n[1]])return n[2]+'-'+nomes[n[1]];var d=parseDateBR(raw);if(d)return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return 'Não informado'}
+function mesAnoLabelFromKey(k){if(k=='Não informado')return k;var p=k.split('-');return p[1]+'/'+p[0].slice(-2)}
+function row4hFlag(r){return String(r['>4H']||r['>4h']||r['>4hrs']||r['4H']||'').trim().toUpperCase()}
+function rowYearIso(r){var k=mesAnoKey(r);return k=='Não informado'?'':k.split('-')[0]}
+function rowMonthIso(r){var k=mesAnoKey(r);return k=='Não informado'?'':String(parseInt(k.split('-')[1],10))}
+function isoCategory(r){return row4hFlag(r)=='SIM'?'>4hrs':'<4hrs'}
+function fillSelect(id,values,label,selected){var opts='<option value="">'+label+'</option>'+values.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join('');var el=document.getElementById(id);if(el){el.innerHTML=opts;el.value=selected||''}}
+function isoClickFromElement(el){var cat=el.getAttribute('data-cat')||'';isoFaixaSelection=(isoFaixaSelection==cat?'':cat);renderAll()}
+function renderMunicipiosIsoladosFaixa(rows){var el=document.getElementById('chartFaixa');if(!el)return;var oldAno=document.getElementById('fAnoIso')?document.getElementById('fAnoIso').value:'';var oldMes=document.getElementById('fMesIso')?document.getElementById('fMesIso').value:'';var years=Array.from(new Set(rows.map(rowYearIso).filter(Boolean))).sort().reverse();var monthsBase=rows.filter(function(r){return !oldAno||rowYearIso(r)==oldAno});var months=Array.from(new Set(monthsBase.map(rowMonthIso).filter(Boolean))).sort(function(a,b){return Number(a)-Number(b)});var baseRows=rows.filter(function(r){return(!oldAno||rowYearIso(r)==oldAno)&&(!oldMes||rowMonthIso(r)==oldMes)});var view=baseRows.filter(function(r){return !isoFaixaSelection||isoCategory(r)==isoFaixaSelection});var sidebar='<div class="isolados-sidebar"><div class="isolados-icon"><span class="iso-i1"></span><span class="iso-i2"></span><span class="iso-i3"></span><span class="iso-i4"></span><span class="iso-i5"></span></div><div class="isolados-filter"><label>Mês</label><select id="fMesIso" onchange="renderAll()"></select></div><div class="isolados-filter"><label>Ano</label><select id="fAnoIso" onchange="renderAll()"></select></div><button class="iso-reset" onclick="isoFaixaSelection=\'\';renderAll()">Limpar</button></div>';if(!baseRows.length){el.innerHTML=sidebar+'<div class="isolados-body"><h2 class="isolados-title">Municípios Isolados</h2><div class="isolados-empty">Sem registros para o filtro selecionado.</div></div>';fillSelect('fAnoIso',years,'Todos',oldAno);fillSelect('fMesIso',months,'Todos',oldMes);return}var cats={'>4hrs':{},'<4hrs':{}};baseRows.forEach(function(r){cats[isoCategory(r)][r.Municipio_Identificado||val(r,'municipio')||'Não informado']=1});var arr=[['>4hrs',Object.keys(cats['>4hrs']).length],['<4hrs',Object.keys(cats['<4hrs']).length]];var max=Math.max.apply(null,arr.map(function(x){return x[1]}).concat([1]));var bars=arr.map(function(x){var h=Math.max(8,Math.round((x[1]/max)*215));var selected=isoFaixaSelection==x[0]?' selected':'';var muted=isoFaixaSelection&&isoFaixaSelection!=x[0]?' style="opacity:.35"':'';return '<div class="iso-bar-item'+selected+'" tabindex="0" role="button" data-cat="'+esc(x[0])+'" onclick="isoClickFromElement(this)"'+muted+'><div class="iso-bar-val">'+x[1]+'</div><div class="iso-bar '+(x[0]=='>4hrs'?'active':'')+'" style="height:'+h+'px"></div><div class="iso-bar-label">'+esc(x[0])+'</div></div>'}).join('');var trs=view.slice().sort(function(a,b){return String(val(a,'municipio')).localeCompare(String(val(b,'municipio')))}).map(function(r){return '<tr><td>'+esc(val(r,'municipio')||'')+'</td><td>'+esc(val(r,'regional')||'-')+'</td><td>'+esc(isoCategory(r))+'</td><td class="txtlong">'+esc(val(r,'fato')||r.FATO||'')+'</td><td class="txtlong">'+esc(val(r,'causa')||'')+'</td><td class="txtlong">'+esc(val(r,'acao')||'')+'</td><td>'+esc(val(r,'prazo')||'')+'</td><td>'+esc(val(r,'tempo')||'')+'</td><td>'+esc(r.CLIENTE||'')+'</td></tr>'}).join('');var title=isoFaixaSelection?'FCA filtrado por '+isoFaixaSelection:'FCA geral do gráfico';el.innerHTML=sidebar+'<div class="isolados-body"><h2 class="isolados-title">Municípios Isolados</h2><p class="isolados-subtitle"></p><div class="isolados-bars">'+bars+'</div><div class="isolados-table-title"><span>'+title+'</span><span>Clique novamente na coluna para limpar</span></div><div class="isolados-table-wrap"><table class="isolados-table"><thead><tr><th>Localidade</th><th>CN</th><th>Faixa</th><th>Fato</th><th>Causa</th><th>Ação/FCA</th><th>Prazo</th><th>Tempo da Falha</th><th>Cliente</th></tr></thead><tbody>'+trs+'</tbody></table></div></div>';fillSelect('fAnoIso',years,'Todos',oldAno);var newMonths=Array.from(new Set(rows.filter(function(r){return !oldAno||rowYearIso(r)==oldAno}).map(rowMonthIso).filter(Boolean))).sort(function(a,b){return Number(a)-Number(b)});fillSelect('fMesIso',newMonths,'Todos',oldMes)}
+
+function populateReincCNFilter(rows){
+  var el=document.getElementById('fCNChartReinc');
+  if(!el)return;
+  var old=el.value||'';
+  var cns=Array.from(new Set((rows||[]).map(function(r){return String(r.CN||r.cn||val(r,'regional')||'').trim()}).filter(Boolean))).sort(function(a,b){return Number(a)-Number(b)||a.localeCompare(b)});
+  el.innerHTML='<option value="">Todos</option>'+cns.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join('');
+  el.value=(old&&cns.indexOf(old)>=0)?old:'';
+}
+function populateReincMunicipioFilter(rows){
+  var el=document.getElementById('fMunicipioChartReinc');
+  if(!el)return;
+  var old=el.value||'';
+  var fe=document.getElementById('f4hrsChartReinc');
+  var filtro=fe?fe.value:'SIM';
+  var cnEl=document.getElementById('fCNChartReinc');
+  var filtroCN=cnEl?cnEl.value:'';
+  var munis=Array.from(new Set((rows||[]).filter(function(r){
+    var flag=row4hFlag(r);
+    if(filtro&&flag!=filtro)return false;
+    if(filtroCN&&rowCNReinc(r)!=filtroCN)return false;
+    return true;
+  }).map(function(r){return String(r.Municipio_Identificado||val(r,'municipio')||'').trim()}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b)});
+  el.innerHTML='<option value="">Todos</option>'+munis.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join('');
+  el.value=(old&&munis.indexOf(old)>=0)?old:'';
+}
+function rowCNReinc(r){return String(r.CN||r.cn||val(r,'regional')||'').trim()}
+function rowMunicipioReinc(r){return String(r.Municipio_Identificado||val(r,'municipio')||'').trim()}
+
+function renderReincConsolidado(rows,selectedAno){var el=document.getElementById('chartReinc');if(!el)return;populateReincCNFilter(rows||[]);populateReincMunicipioFilter(rows||[]);var fe=document.getElementById('f4hrsChartReinc');var filtro=fe?fe.value:'SIM';var cnEl=document.getElementById('fCNChartReinc');var filtroCN=cnEl?cnEl.value:'';var munEl=document.getElementById('fMunicipioChartReinc');var filtroMunicipio=munEl?munEl.value:'';var rowsSel=rows.filter(function(r){var flag=row4hFlag(r);if(filtro&&flag!=filtro)return false;if(filtroCN&&rowCNReinc(r)!=filtroCN)return false;if(filtroMunicipio&&rowMunicipioReinc(r)!=filtroMunicipio)return false;return true});if(!rowsSel.length){el.innerHTML='<div class="reinc-empty">Sem registros para o filtro selecionado.</div>';return}var months=Array.from(new Set(rowsSel.map(mesAnoKey))).filter(function(x){return x!='Não informado'}).sort();var map={};rowsSel.forEach(function(r){var m=r.Municipio_Identificado||val(r,'municipio')||'Não informado';var mk=mesAnoKey(r);if(!map[m])map[m]={total:0,months:{}};map[m].total++;map[m].months[mk]=(map[m].months[mk]||0)+1});var munis=Object.keys(map).filter(function(m){return map[m].total>2}).sort(function(a,b){return map[b].total-map[a].total||a.localeCompare(b)});if(!munis.length){el.innerHTML='<div class="reinc-empty">Não há municípios acima de 2 quedas para o filtro selecionado.</div>';return}var table='<div class="matrix-wrap"><table class="reinc-matrix"><thead><tr><th>Localidade</th>'+months.map(function(m){return '<th>'+esc(mesAnoLabelFromKey(m))+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>'+munis.map(function(m){var o=map[m];return '<tr><td>'+esc(m)+'</td>'+months.map(function(mk){var c=o.months[mk]||0;return '<td>'+(c?'<span class="dot-count"><span class="dot"></span><span>'+c+'</span></span>':'')+'</td>'}).join('')+'<td class="total">'+o.total+'</td></tr>'}).join('')+'</tbody></table></div>';el.innerHTML='<div class="reinc-title">Municípios Reincidentes</div><div class="reinc-flex"><div>'+table+'</div></div><div class="reinc-note">Datas no formato mm/aa.</div>'}
+
+
+function row4hFlagDDD(r){return String(r['>4H']||r['>4h']||r['>4hrs']||r['4H']||val(r,'quatrohrs')||'').trim().toUpperCase()}
+function populateEventosDDDYearFilter(rows){var anoEl=document.getElementById('fAnoEventosDDD');if(!anoEl)return;var oldAno=anoEl.value||'';var years=Array.from(new Set((rows||[]).map(rowMesAnoYear).filter(Boolean))).sort().reverse();anoEl.innerHTML='<option value="">Todos</option>'+years.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join('');anoEl.value=(oldAno&&years.indexOf(oldAno)>=0)?oldAno:''}
+function eventosDDDFilteredRows(rows){populateEventosDDDYearFilter(rows||[]);var anoEl=document.getElementById('fAnoEventosDDD');var filtroEl=document.getElementById('f4hrsEventosDDD');var ano=anoEl?anoEl.value:'';var filtro=filtroEl?filtroEl.value:'';return (rows||[]).filter(function(r){var flag=row4hFlagDDD(r);return(!ano||rowMesAnoYear(r)==ano)&&(!filtro||flag==filtro)})}
+function renderEventosDDD(rows){var el=document.getElementById('chartRegional4h');if(!el)return;var anoEl=document.getElementById('fAnoEventosDDD');var filtroEl=document.getElementById('f4hrsEventosDDD');var rowsBase=eventosDDDFilteredRows(rows||[]);var filtro=filtroEl?filtroEl.value:'';var ano=anoEl?anoEl.value:'';var grouped=group(rowsBase,function(r){return val(r,'regional')||'Não informado'}).map(function(x){return ['DDD'+x[0],x[1],x[0]]});if(!grouped.length){el.innerHTML='<div class="ddd-empty">Sem eventos para os filtros selecionados.</div>';return}var max=Math.max.apply(null,grouped.map(function(x){return x[1]}).concat([1]));var step=Math.max(1,Math.ceil(max/10));var axisMax=Math.max(step*10,max);var ticks=[];for(var t=0;t<=axisMax;t+=step){ticks.push(t)}if(ticks.length>11){ticks=[];var s=Math.ceil(axisMax/10);for(var tt=0;tt<=axisMax;tt+=s){ticks.push(tt)}}var colors=['c1','c2','c3','','','',''];var bars=grouped.map(function(d,i){var h=Math.max(2,Math.round((d[1]/axisMax)*100));var cls=colors[i%colors.length];return '<div class="ddd-bar-wrap" onclick="chartClick(&quot;regional&quot;,&quot;'+esc(jsq(d[2]))+'&quot;)" title="Clique para filtrar '+esc(d[0])+' | Total: '+d[1]+'"><div class="ddd-bar-value" style="bottom:calc('+h+'% + 5px)">'+d[1]+'</div><div class="ddd-bar '+cls+'" style="height:'+h+'%"></div><div class="ddd-label">'+esc(d[0])+'</div></div>'}).join('');var yaxis='<div class="ddd-yaxis">'+ticks.map(function(t){return '<div>'+t+'</div>'}).join('')+'</div>';var desc=[];if(ano)desc.push('Ano = '+ano);if(filtro)desc.push('&gt;4hrs = '+filtro);el.innerHTML=yaxis+'<div class="ddd-plot"><div class="ddd-bars">'+bars+'</div></div><div class="ddd-note">'+esc(desc.length?('Filtros aplicados: '+desc.join(' | ')):'Somatório de todas as quedas: acima e abaixo de 4hrs')+'</div>'}
+
+
+function shortFatoLabel(txt){txt=String(txt||'Não informado');return txt.length>24?txt.slice(0,24)+'…':txt}
+function renderFatoPrincipal(rows){var el=document.getElementById('chartCausa');if(!el)return;var rowsBase=eventosDDDFilteredRows(rows||[]);var grouped=group(rowsBase,function(r){return val(r,'fato')||r['FATO']||'Não informado'}).slice(0,6);if(!grouped.length){el.innerHTML='<div class="fato-empty">Sem dados de Fato Principal para os filtros selecionados.</div>';return}var max=Math.max.apply(null,grouped.map(function(x){return x[1]}).concat([1]));var step=Math.max(1,Math.ceil(max/10));var axisMax=Math.max(step*10,max);var ticks=[];for(var t=0;t<=axisMax;t+=step){ticks.push(t)}if(ticks.length>11){ticks=[];var s=Math.ceil(axisMax/10);for(var tt=0;tt<=axisMax;tt+=s){ticks.push(tt)}}var colors=['c1','c2','c3','','','',''];var bars=grouped.map(function(d,i){var label=String(d[0]||'Não informado');var h=Math.max(2,Math.round((d[1]/axisMax)*100));var cls=colors[i%colors.length];var active=(chartSelections.causa==label)?' selected':'';return '<div class="fato-bar-wrap'+active+'" onclick="chartClick(&quot;causa&quot;,&quot;'+esc(jsq(label))+'&quot;)" title="Clique para filtrar: '+esc(label)+' | Total: '+d[1]+'"><div class="fato-bar-value" style="bottom:calc('+h+'% + 5px)">'+d[1]+'</div><div class="fato-bar '+cls+'" style="height:'+h+'%"></div><div class="fato-label">'+esc(shortFatoLabel(label))+'</div></div>'}).join('');var yaxis='<div class="fato-yaxis">'+ticks.map(function(t){return '<div>'+t+'</div>'}).join('')+'</div>';el.innerHTML=yaxis+'<div class="fato-plot"><div class="fato-bars">'+bars+'</div></div><div class="fato-note">Interativo com Eventos por DDD: Ano, &gt;4hrs e clique no DDD atualizam este gráfico.</div>'}
+
+
+function renderFCAReincTable(rows, selectedAno){var el=document.getElementById('tableFCAReinc');if(!el)return;var filtroEl=document.getElementById('f4hrsChartReinc');var filtro=filtroEl?filtroEl.value:'SIM';var cnEl=document.getElementById('fCNChartReinc');var filtroCN=cnEl?cnEl.value:'';var munEl=document.getElementById('fMunicipioChartReinc');var filtroMunicipio=munEl?munEl.value:'';var base=(rows||[]).filter(function(r){var flag=row4hFlag(r);if(filtro&&flag!=filtro)return false;if(filtroCN&&rowCNReinc(r)!=filtroCN)return false;if(filtroMunicipio&&rowMunicipioReinc(r)!=filtroMunicipio)return false;return true});var cnt={};base.forEach(function(r){var m=r.Municipio_Identificado||val(r,'municipio')||'Não informado';cnt[m]=(cnt[m]||0)+1});var view=base.filter(function(r){var m=r.Municipio_Identificado||val(r,'municipio')||'Não informado';return (cnt[m]||0)>2}).sort(function(a,b){var ma=String(val(a,'municipio')||'');var mb=String(val(b,'municipio')||'');return ma.localeCompare(mb)||String(val(a,'mesano')||'').localeCompare(String(val(b,'mesano')||''))});if(!view.length){el.innerHTML='<div class="reinc-fca-empty">Sem registros de FCA para municípios reincidentes nos filtros selecionados.</div>';return}var rowsHtml=view.map(function(r){return '<tr><td>'+esc(val(r,'municipio')||'')+'</td><td>'+esc(val(r,'regional')||'-')+'</td><td>'+esc(val(r,'mesano')||r['MES/ANO']||'')+'</td><td>'+esc(row4hFlag(r)||'')+'</td><td class="txtlong">'+esc(val(r,'fato')||r['FATO']||'')+'</td><td class="txtlong">'+esc(val(r,'causa')||'')+'</td><td class="txtlong">'+esc(val(r,'acao')||'')+'</td><td>'+esc(val(r,'prazo')||'')+'</td><td>'+esc(val(r,'tempo')||r.DURACAO||'')+'</td><td>'+esc(r.CLIENTE||'')+'</td></tr>'}).join('');el.innerHTML='<table class="reinc-fca-table"><thead><tr><th>Localidade</th><th>CN</th><th>Mês/Ano</th><th>&gt;4hrs</th><th>Fato</th><th>Causa</th><th>Ação/FCA</th><th>Prazo</th><th>Tempo da Falha</th><th>Cliente</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'}
+
+
+function maiorItemPorFaixa(rows, flag, fieldFn){
+  var cnt={};
+  (rows||[]).forEach(function(r){
+    if(row4hFlag(r)!=flag)return;
+    var k=String(fieldFn(r)||'Não informado').trim()||'Não informado';
+    cnt[k]=(cnt[k]||0)+1;
+  });
+  var arr=Object.entries(cnt).sort(function(a,b){return b[1]-a[1]||a[0].localeCompare(b[0])});
+  return arr.length?{nome:arr[0][0],qtd:arr[0][1]}:{nome:'Sem registros',qtd:0};
+}
+function bateriaMunicipioOfensor(rows, flag, municipio){
+  if(!municipio||municipio=='Sem registros')return 'Bateria: Sem registros';
+  var cnt={};
+  (rows||[]).forEach(function(r){
+    if(row4hFlag(r)!=flag)return;
+    var m=String(r.Municipio_Identificado||val(r,'municipio')||'').trim();
+    if(m!=municipio)return;
+    var b=String(r.BATERIA||r.bateria||val(r,'bateria')||'Não informado').trim().toUpperCase();
+    if(!b)b='NÃO INFORMADO';
+    if(b=='NAO')b='NÃO';
+    cnt[b]=(cnt[b]||0)+1;
+  });
+  var total=Object.values(cnt).reduce(function(a,b){return a+b},0);
+  if(!total)return 'Bateria: Não informado';
+  var itens=Object.entries(cnt).sort(function(a,b){return b[1]-a[1]||a[0].localeCompare(b[0])});
+  if(itens.length==1)return 'Bateria instalada: '+itens[0][0];
+  return 'Bateria instalada: Misto ('+itens.map(function(x){return x[0]+': '+x[1]}).join(' | ')+')';
+}
+function renderFatoMunicipioCards(rows){
+  var el=document.getElementById('cardsFatoMunicipio');
+  if(!el)return;
+  var fatoAcima=maiorItemPorFaixa(rows,'SIM',function(r){return val(r,'fato')||r['FATO']||''});
+  var munAcima=maiorItemPorFaixa(rows,'SIM',function(r){return r.Municipio_Identificado||val(r,'municipio')||''});
+  var fatoAte=maiorItemPorFaixa(rows,'NÃO',function(r){return val(r,'fato')||r['FATO']||''});
+  var munAte=maiorItemPorFaixa(rows,'NÃO',function(r){return r.Municipio_Identificado||val(r,'municipio')||''});
+  var bateriaAcima=bateriaMunicipioOfensor(rows,'SIM',munAcima.nome);
+  var bateriaAte=bateriaMunicipioOfensor(rows,'NÃO',munAte.nome);
+  function card(cls,label,value,sub){return '<div class="offensor-card '+cls+'"><div class="label">'+esc(label)+'</div><div class="value">'+esc(value)+'</div><div class="sub">'+esc(sub)+'</div></div>'}
+  el.innerHTML=card('red','Maior Fato — Acima de 4hrs',fatoAcima.nome,fatoAcima.qtd+' queda(s)')+
+               card('orange','Município Ofensor — Acima de 4hrs',munAcima.nome,munAcima.qtd+' queda(s) | '+bateriaAcima)+
+               card('purple','Maior Fato — Até 4hrs',fatoAte.nome,fatoAte.qtd+' queda(s)')+
+               card('green','Município Ofensor — Até 4hrs',munAte.nome,munAte.qtd+' queda(s) | '+bateriaAte);
+}
+
+
+function renderAll(){renderWarning();renderFatoMunicipioCards(data);renderMunicipiosIsoladosFaixa(data);var selectedAno=populateChartYearFilter(data);var rowsReincAno=data.filter(function(r){return !selectedAno||rowMesAnoYear(r)==selectedAno});renderReincConsolidado(rowsReincAno, selectedAno);renderFCAReincTable(rowsReincAno, selectedAno);renderEventosDDD(data);renderFatoPrincipal(data);renderTables()}
+function renderWarning(){var msg=document.getElementById('dataWarning');if(rawData.length==0){msg.style.display='block';msg.innerHTML='Nenhuma base foi carregada neste HTML. Para identificar os municípios, importe um CSV ou cole a base na aba <b></b>. O arquivo anterior enviado veio sem as abas de dados acessíveis, por isso os visuais ficavam em branco.'}else{msg.style.display='none'}}
+function renderKPIs(){var total=data.length,acima=data.filter(function(r){return r.Faixa_Queda=='Acima de 4h'}).length,ate=data.filter(function(r){return r.Faixa_Queda=='Até 4h'}).length,sem=data.filter(function(r){return r.Faixa_Queda==''}).length,reinc=summaryByMunicipio(data).filter(function(o){return o.Ocorrencias>1}).length,mun=summaryByMunicipio(data).length;var k=[['',total,'Ocorrências na visão',''],['Quedas > 4h',acima,'Eventos acima do limite','red'],['Quedas ≤ 4h',ate,'Eventos até 4 horas','green'],['',sem,'Revisar campo de tempo','orange'],['',mun,'','purple'],['Municípios reincidentes',reinc,'Mais de uma ocorrência','red'],['',fcaRows().length,'Linhas geradas','orange'],['Regra aplicada','>4h','Acima de 4 horas','']];kpiBox.innerHTML=k.map(function(x){return'<div class="kpi '+x[3]+'"><div class="label">'+x[0]+'</div><div class="value">'+x[1]+'</div><div class="sub">'+x[2]+'</div></div>'}).join('')}
+function emptySVG(id,msg){document.getElementById(id).innerHTML='<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#9fb5c8" font-size="14">'+(msg||'Sem dados para este visual')+'</text>'}
+function jsq(s){return String(s==null?'':s).replaceAll('\\','\\\\').replaceAll("'","\'").replaceAll('\n',' ')}
+function chartClick(dim,label){label=String(label||'');if(dim=='faixa'){fFaixa.value=(fFaixa.value==label?'':label)}else if(dim=='regional'){fRegional.value=(fRegional.value==label?'':label)}else if(dim=='municipio'){fMunicipio.value=(fMunicipio.value==label?'':label)}else if(dim=='causa'){chartSelections.causa=(chartSelections.causa==label?'':label)}applyFilters()}
+function bar(id,arr,opt){opt=opt||{};arr=(arr||[]).slice().sort(function(a,b){return b[1]-a[1]});var svg=document.getElementById(id);if(!svg)return;if(!arr||!arr.length){emptySVG(id);return}var dynH=opt.thin?235:Math.max(235,arr.length*26+48);svg.style.height=dynH+'px';var w=svg.clientWidth||500,h=dynH,p=34,max=Math.max.apply(null,arr.map(function(x){return x[1]}).concat([1])),bh=(h-p*1.3)/arr.length,colors=['#38bdf8','#22c55e','#facc15','#fb923c','#ef4444','#a78bfa'],active=opt.active||'',dim=opt.dim||'',colorsMap=opt.colorsMap||{};svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.innerHTML=arr.map(function(d,i){var label=String(d[0]||'Não informado'),value=d[1],bw=(w-170)*value/max,y=p+i*bh,selected=active&&label==active,muted=active&&!selected,op=muted?'.35':'1',stroke=selected?'#ffffff':'rgba(255,255,255,.15)',sw=selected?2:0,barH=opt.thin?Math.min(16,Math.max(8,bh-18)):Math.max(8,bh-8),barY=y+(bh-barH)/2,fill=colorsMap[label]||colors[i%colors.length],dimAttr=esc(jsq(dim)),labelAttr=esc(jsq(label));return'<g class="barItem" role="button" tabindex="0" onclick="chartClick(&quot;'+dimAttr+'&quot;,&quot;'+labelAttr+'&quot;)" onkeydown="if(event.key==&quot;Enter&quot;||event.key==&quot; &quot;){chartClick(&quot;'+dimAttr+'&quot;,&quot;'+labelAttr+'&quot;)}" style="cursor:pointer;opacity:'+op+'"><title>Clique para filtrar por '+esc(label)+' | Total: '+value+'. Clique novamente para limpar.</title><text x="8" y="'+(y+bh*.6)+'" fill="#dbeafe" font-size="11">'+esc(label.slice(0,22))+'</text><rect x="160" y="'+barY+'" width="'+Math.max(1,bw)+'" height="'+barH+'" rx="5" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"></rect><text x="'+(165+Math.max(1,bw))+'" y="'+(y+bh*.6)+'" fill="#fff" font-size="11" font-weight="700">'+value+'</text></g>'}).join('')}
+function badge(v){var c='b-blue',n=norm(v);if(n.includes('acima')||n.includes('reincidente'))c='b-red';else if(n.includes('ate')||n.includes('não_reincidente'))c='b-green';else if(n.includes('sem')||n.includes('pendente'))c='b-orange';return'<span class="badge '+c+'">'+esc(v)+'</span>'}
+function renderTables(){var detalheFCA=eventosDDDFilteredRows(data);renderTable('table4h',detalheFCA);renderTable('tableReinc',summaryByMunicipio(data).filter(function(o){return o.Ocorrencias>1}));renderTable('tableFCA',fcaRows());renderTable('dataTable',data)}
+function renderTable(id,rows){var el=document.getElementById(id);if(!el)return;if(!rows.length){el.innerHTML='<div class="empty">Sem registros para exibir. Verifique se a base foi carregada e se existe campo de município e duração da queda.</div>';return}var preferred=['MUNICIPIO','Municipio','CN','Regional','MES/ANO','Faixa_Queda','Reincidencia','Data da Reincidência','OFENSOR','BATERIA','FATO','CAUSA','ACAO','PRAZO','INICIO','FIM','DURACAO','CLIENTE','UF','data','Data','Causa_Principal','causa','Causa','status','Status','Ocorrencias','Quedas_Acima_4h','Quedas_Ate_4h','Tempo_Total_h','Maior_Duracao_h','Fato','Causa_Provavel','Ação_Recomendada','Responsavel','Prazo','Status_FCA'];var all=Array.from(new Set(rows.flatMap(function(r){return Object.keys(r)})));var cols=preferred.filter(function(c){return all.includes(c)}).concat(all.filter(function(c){return !preferred.includes(c)})).filter(function(c){var u=String(c).toUpperCase();return !['INC','MUNICIPIO_IDENTIFICADO','FALHA','DURACAO_HORAS','QTD_OCORRENCIAS_MUNICIPIO','>4H'].includes(u)}).slice(0,28);var html='<table><thead><tr>'+cols.map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>';html+=rows.map(function(r){return'<tr>'+cols.map(function(c){var v=r[c]||'';if(['Faixa_Queda','Reincidencia','Status_FCA'].includes(c))return'<td>'+badge(v)+'</td>';return'<td>'+esc(v)+'</td>'}).join('')+'</tr>'}).join('');el.innerHTML=html+'</tbody></table>'}
+function exportCSV(rows,name){if(!rows||!rows.length){alert('Não há dados para exportar.');return}var cols=Array.from(new Set(rows.flatMap(function(r){return Object.keys(r)})));var csv=[cols.join(';')].concat(rows.map(function(r){return cols.map(function(c){return'"'+String(r[c]||'').replace(/"/g,'""')+'"'}).join(';')})).join('\n');var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+
+async function carregarBaseExcel(){
+ var bi=document.getElementById('baseInfo');
+ var aviso=document.getElementById('dataWarning');
+ try{
+  if(bi){bi.style.display='block';bi.textContent='Carregando base.xlsx...'}
+  var resposta=await fetch('base.xlsx?v='+Date.now(),{cache:'no-store'});
+  if(!resposta.ok)throw new Error('base.xlsx não encontrado (HTTP '+resposta.status+').');
+  if(typeof XLSX==='undefined')throw new Error('A biblioteca de leitura do Excel não foi carregada.');
+  var buffer=await resposta.arrayBuffer();
+  var wb=XLSX.read(buffer,{type:'array',cellDates:true});
+  var nomeAba=wb.SheetNames[0];
+  if(!nomeAba)throw new Error('O Excel não possui abas.');
+  var ws=wb.Sheets[nomeAba];
+  var linhas=XLSX.utils.sheet_to_json(ws,{defval:'',raw:true});
+  if(!linhas.length)throw new Error('A primeira aba do Excel está vazia.');
+  var obrigatorias=['MES/ANO','MUNICIPIO','CN','>4H','FALHA','OFENSOR','FATO','CAUSA','ACAO','PRAZO','INICIO','FIM','DURACAO','CLIENTE','INC'];
+  var chaves=Object.keys(linhas[0]).map(function(k){return String(k).trim()});
+  var ausentes=obrigatorias.filter(function(k){return chaves.indexOf(k)<0});
+  if(ausentes.length)throw new Error('Colunas ausentes: '+ausentes.join(', '));
+  function pad(n){return String(n).padStart(2,'0')}
+  function dataBR(v,comHora){
+   if(v instanceof Date&&!isNaN(v)){var s=pad(v.getDate())+'/'+pad(v.getMonth()+1)+'/'+v.getFullYear();return comHora?s+' '+pad(v.getHours())+':'+pad(v.getMinutes()):s}
+   return String(v==null?'':v).trim();
+  }
+  function duracao(v){
+   if(v instanceof Date&&!isNaN(v))return pad(v.getHours())+':'+pad(v.getMinutes())+':'+pad(v.getSeconds());
+   if(typeof v==='number'&&isFinite(v)){var total=Math.round(v*86400),h=Math.floor(total/3600),m=Math.floor((total%3600)/60),s=total%60;return pad(h)+':'+pad(m)+':'+pad(s)}
+   return String(v==null?'':v).trim();
+  }
+  rawData=linhas.map(function(r){var o={};Object.keys(r).forEach(function(k){var key=String(k).trim(),v=r[k];if(key==='MES/ANO')o[key]=dataBR(v,false);else if(key==='INICIO'||key==='FIM')o[key]=dataBR(v,true);else if(key==='DURACAO')o[key]=duracao(v);else o[key]=String(v==null?'':v).trim()});return o});
+  afterLoad('Excel carregado: base.xlsx | Aba: '+nomeAba+' | '+rawData.length+' registros');
+  if(aviso)aviso.style.display='none';
+ }catch(erro){
+  console.error('Erro ao carregar base.xlsx:',erro);
+  rawData=[];populateFilters();applyFilters();
+  if(bi){bi.style.display='block';bi.textContent='Erro: '+erro.message}
+  if(aviso){aviso.style.display='block';aviso.innerHTML='<b>Não foi possível carregar o Excel.</b> '+esc(erro.message)+' Confira se base.xlsx está na mesma pasta do index.html.'}
+ }
+}
+
+initNav();carregarBaseExcel();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var main=document.querySelector('main')||document.querySelector('.content');
+  var section=document.getElementById('resumo');
+  if(!main||!section||document.querySelector('.dashboard-tabs'))return;
+  var tabs=[['visao','Visão executiva'],['isolados','Municípios isolados'],['reincidencia','Reincidência'],['analises','Análises gerenciais'],['fca','FCA geral'],['glossario','Glossário']];
+  var nav=document.createElement('nav');nav.className='dashboard-tabs';nav.setAttribute('aria-label','Abas do dashboard');
+  var holder=document.createElement('div');holder.className='tab-holder';
+  section.parentNode.insertBefore(nav,section);section.parentNode.insertBefore(holder,section);section.style.display='none';
+  var panes={};tabs.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.className='dashboard-tab'+(i===0?' active':'');b.textContent=t[1];b.dataset.tab=t[0];b.setAttribute('aria-controls','tab-'+t[0]);nav.appendChild(b);var p=document.createElement('section');p.id='tab-'+t[0];p.className='tab-pane'+(i===0?' active':'');holder.appendChild(p);panes[t[0]]=p;});
+  function intro(p,title,text){var d=document.createElement('div');d.className='tab-intro';d.innerHTML='<h2>'+title+'</h2><p>'+text+'</p>';p.appendChild(d)}
+  intro(panes.visao,'Visão executiva','Resumo dos principais indicadores para leitura rápida do cenário.');
+  intro(panes.isolados,'Municípios isolados','Comparativo entre ocorrências acima de 4 horas e até 4 horas, com FCA filtrado e barra de rolagem.');
+  intro(panes.reincidencia,'Municípios reincidentes','Acompanhamento de localidades com repetição de ocorrências no período selecionado.');
+  intro(panes.analises,'Análises gerenciais','Distribuições e ofensores complementares para apoiar priorização e tomada de decisão.');
+  intro(panes.fca,'FCA geral','Detalhamento consolidado de fato, causa e ação para todas as faixas de duração.');
+  intro(panes.glossario,'Glossário do dashboard','Definições das abas, indicadores, filtros e campos utilizados no acompanhamento.');
+  var story=section.querySelector('.story'),warn=document.getElementById('dataWarning'),cards=document.getElementById('cardsFatoMunicipio');
+  if(story)panes.visao.appendChild(story);if(warn)panes.visao.appendChild(warn);if(cards)panes.visao.appendChild(cards);
+  var isol=document.getElementById('chartFaixa');if(isol&&isol.closest('.panel'))panes.isolados.appendChild(isol.closest('.panel'));
+  var reinc=document.getElementById('chartReinc');if(reinc&&reinc.closest('.panel'))panes.reincidencia.appendChild(reinc.closest('.panel'));
+  var grid=section.querySelector('.grid');if(grid){Array.from(grid.children).forEach(function(el){panes.analises.appendChild(el)});}
+  var table=document.getElementById('table4h');if(table&&table.closest('.panel'))panes.fca.appendChild(table.closest('.panel'));
+  panes.glossario.insertAdjacentHTML('beforeend',`<div class="glossary-grid">
+  <article class="glossary-card"><h3>Abas</h3><dl><dt>Visão executiva</dt><dd>Apresenta os indicadores principais e os cards-resumo.</dd><dt>Municípios isolados</dt><dd>Compara ocorrências acima de 4h e até 4h. Ao selecionar uma barra, o FCA é filtrado.</dd><dt>Reincidência</dt><dd>Mostra municípios com mais de uma ocorrência no período e o respectivo FCA.</dd><dt>Análises gerenciais</dt><dd>Reúne gráficos complementares de distribuição, causa, fato e regional.</dd><dt>FCA geral</dt><dd>Exibe o detalhamento consolidado das ocorrências, com filtros de CN, Mês/Ano e Município.</dd></dl></article>
+  <article class="glossary-card"><h3>Indicadores</h3><dl><dt>&gt;4h</dt><dd>Ocorrência com duração superior a quatro horas.</dd><dt>≤4h</dt><dd>Ocorrência com duração de até quatro horas.</dd><dt>Reincidente</dt><dd>Município com repetição de ocorrência dentro do período analisado.</dd><dt>Clientes</dt><dd>Quantidade de clientes associada ao evento informado na base.</dd><dt>INC</dt><dd>Número identificador do incidente.</dd></dl></article></div>`);
+  function activate(id){document.querySelectorAll('.dashboard-tab').forEach(function(x){x.classList.toggle('active',x.dataset.tab===id)});document.querySelectorAll('.tab-pane').forEach(function(x){x.classList.toggle('active',x.id==='tab-'+id)});window.scrollTo({top:nav.offsetTop-8,behavior:'smooth'});setTimeout(function(){window.dispatchEvent(new Event('resize'))},80)}
+  nav.addEventListener('click',function(e){var b=e.target.closest('.dashboard-tab');if(b)activate(b.dataset.tab)});
+  document.querySelectorAll('.header-nav button').forEach(function(b){b.onclick=function(){var txt=b.textContent.toLowerCase();activate(txt.includes('reinc')?'reincidencia':txt.includes('fca')?'fca':txt.includes('munic')?'isolados':'visao')}});
+});
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ setTimeout(function(){
+  var pane=document.getElementById('tab-fca'), table=document.getElementById('table4h');
+  if(!pane||!table||document.getElementById('fcaFilters'))return;
+  var panel=table.closest('.panel'), intro=pane.querySelector('.tab-intro');
+  var bar=document.createElement('div');bar.id='fcaFilters';bar.className='fca-filterbar';bar.innerHTML='<div><label for="fcaCN">CN</label><select id="fcaCN"><option value="">Todos</option></select></div><div><label for="fcaMesAno">Mês/Ano</label><select id="fcaMesAno"><option value="">Todos</option></select></div><div><label for="fcaMunicipio">Município</label><select id="fcaMunicipio"><option value="">Todos</option></select></div><button type="button" id="fcaClear">Limpar filtros</button><div class="fca-filter-count" id="fcaFilterCount"></div>';
+  pane.insertBefore(bar,panel);
+  var cn=document.getElementById('fcaCN'), mes=document.getElementById('fcaMesAno'), mun=document.getElementById('fcaMunicipio'), count=document.getElementById('fcaFilterCount');
+  function norm(v){return String(v==null?'':v).trim()}
+  function unique(field){return Array.from(new Set(data.map(function(r){return norm(r[field])}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b,'pt-BR',{numeric:true})})}
+  function fill(sel,vals,current){sel.innerHTML='<option value="">Todos</option>'+vals.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join('');if(vals.includes(current))sel.value=current}
+  fill(cn,unique('CN'),'');fill(mes,unique('MES/ANO'),'');fill(mun,unique('MUNICIPIO'),'');
+  function apply(){var c=cn.value,m=mes.value,u=mun.value;var rows=data.filter(function(r){return(!c||norm(r.CN)===c)&&(!m||norm(r['MES/ANO'])===m)&&(!u||norm(r.MUNICIPIO)===u)});var historico={};enriched.forEach(function(r){var nome=norm(r.MUNICIPIO||r.Municipio_Identificado);if(!nome)return;if(!historico[nome])historico[nome]={qtd:0,datas:new Set()};historico[nome].qtd++;var inicio=norm(r.INICIO);var dataOcorrencia=inicio.match(/^(\d{2}\/\d{2}\/\d{4})/);if(dataOcorrencia)historico[nome].datas.add(dataOcorrencia[1])});var rowsExplicadas=rows.map(function(r){var o=Object.assign({},r),nome=norm(r.MUNICIPIO||r.Municipio_Identificado),h=historico[nome]||{qtd:1,datas:new Set()};var datas=Array.from(h.datas).sort(function(a,b){var pa=a.split('/'),pb=b.split('/');return new Date(pa[2],pa[1]-1,pa[0])-new Date(pb[2],pb[1]-1,pb[0])});if(h.qtd>1){o['Data da Reincidência']=datas.join(', ')}else{o['Data da Reincidência']=''}return o});renderTable('table4h',rowsExplicadas);count.textContent=rows.length+' registro'+(rows.length===1?'':'s')+' exibido'+(rows.length===1?'':'s');var munCurrent=mun.value;var allowed=Array.from(new Set(data.filter(function(r){return(!c||norm(r.CN)===c)&&(!m||norm(r['MES/ANO'])===m)}).map(function(r){return norm(r.MUNICIPIO)}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b,'pt-BR')});fill(mun,allowed,munCurrent)}
+  cn.addEventListener('change',apply);mes.addEventListener('change',apply);mun.addEventListener('change',apply);document.getElementById('fcaClear').addEventListener('click',function(){cn.value='';mes.value='';fill(mun,unique('MUNICIPIO'),'');mun.value='';apply()});apply();
+ },120);
+});
+</script>
+
+</body></html>
